@@ -26,12 +26,16 @@ NICHOS = {
         "canetinha hidrográfica", "marca texto", "kit marca texto pastel",
         "caneta ponta pincel", "giz de cera",
     ],
+    "kit_lapis_cor": [
+        "lápis de cor 24 cores", "lápis de cor 12 cores", "lápis de cor 36 cores", "kit lápis de cor",
+        "lápis de cor faber castell", "lápis de cor 48 cores",
+    ],
     "kit_lapis": [
-        "kit lápis de escrever", "kit lápis preto", "kit lápis escolar", "lápis de cor 24 cores",
-        "lápis de cor 12 cores", "kit lápis grafite hb",
+        "kit lápis de escrever", "kit lápis preto", "kit lápis escolar", "kit lápis grafite hb",
+        "lápis preto caixa 12 unidades",
     ],
     "lapis": [
-        "lápis de escrever", "lápis grafite hb", "lápis tabuada", "lápis de cor",
+        "lápis de escrever", "lápis grafite hb", "lápis tabuada", "lápis triangular",
     ],
     "lapiseira": [
         "lapiseira", "lapiseira 0.7", "kit lapiseira grafite", "grafite 0.7",
@@ -69,10 +73,10 @@ NICHOS = {
     ],
 }
 
-# Prioridade pedida pelo dono (30/12/2026): cadernos escolares, kit de lapis, kit
-# de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
-# demais, 1 vez. Da 2 de cada 3 publicacoes para as prioritarias.
-PRIORIDADE = ["cadernos", "kit_canetas", "mochila_menina", "kit_lapis", "mochila_menino"]
+# Prioridade pedida pelo dono (30/12/2026): cadernos escolares, kit de lapis de
+# escrever, kit de lapis de cor, kit de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
+# demais, 1 vez. Da 7 de cada 10 publicacoes para as prioritarias.
+PRIORIDADE = ["cadernos", "kit_canetas", "mochila_menina", "kit_lapis_cor", "mochila_menino", "kit_lapis"]
 RODADAS_PRIORIDADE = 4
 
 OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "estojo",
@@ -100,7 +104,8 @@ REGRAS = {
     "cadernos": {"produto": ["caderno"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True},
     "canetas": {"produto": ["caneta"]},
-    "kit_lapis": {"produto": ["lápis"], "kit": True},
+    "kit_lapis_cor": {"produto": ["lápis de cor", "lápis cor"], "kit": True},
+    "kit_lapis": {"produto": ["lápis"], "kit": True, "nao": ["lápis de cor", "lápis cor"]},
     "lapis": {"produto": ["lápis"]},
     "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
                        "nao": DE_MENINO, "salvo": DE_MENINA, "ajustes": AJUSTES_MOCHILA},
