@@ -1,0 +1,30 @@
+# So consulta a Shopee e mostra no log; nao envia nada ao WhatsApp.
+name: Consulta
+
+on:
+  workflow_dispatch:
+    inputs:
+      termos:
+        description: "ID do anuncio ou buscas, separados por ponto e virgula"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+      SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+      TERMOS: ${{ inputs.termos }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r apps/api/requirements.txt
+      - working-directory: apps/api
+        run: python consultar.py "$TERMOS"
