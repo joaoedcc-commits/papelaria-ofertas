@@ -59,8 +59,7 @@ def test_ano_da_agenda_acompanha_o_calendario():
     assert e_papelaria("Agenda 2026/2027 Escolar", CFG, HOJE)
 
 
-def test_comeca_desligado_e_com_filtros_altos():
-    assert CFG["modo"] == "teste"
+def test_filtros_altos():
     assert CFG["nota_minima"] >= 4.7 and CFG["vendas_minimas"] >= 100
 
 

@@ -4,7 +4,7 @@ Irmão do Bolso Feliz, com o mesmo motor: busca na Shopee (afiliados), filtra e 
 publica no WhatsApp pela UAZAPI. Só publica **papelaria**, com foco no que a criança leva para o colégio.
 O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
 
-**Vem desligado** (`"modo": "teste"` no `settings.json`): não envia nada até você trocar para `"automatico"`.
+**Ligado desde 30/12/2026** no grupo Papelaria Encantada. Para pausar, troque `"modo"` para `"teste"` no `settings.json`.
 
 ## O que muda em relação ao Bolso Feliz
 
