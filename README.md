@@ -20,6 +20,8 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
 - **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão de 5% ou mais.
 - **Menor preço primeiro** (`priorizar_menor_preco`): em cada categoria sai o produto mais barato entre os aprovados.
   Nota, vendas, desconto e comissão só decidem entre produtos da mesma faixa de R$ 5.
+- **Mochilas** têm regra própria (`KIT_MOCHILA` e `AJUSTES_MOCHILA` em `rodizio.py`): kit com rodinhas, lancheira e estojo,
+  de R$ 150 para cima, sem teto e sem priorizar o mais barato; mínimo de 10 vendas.
 - **Repetição:** 30 dias sem repetir; se faltar produto inédito, pode repetir um enviado há mais de 72 horas.
 - **Assinatura:** `BRAND` em `apps/api/modules/copywriter/writer.py`.
 

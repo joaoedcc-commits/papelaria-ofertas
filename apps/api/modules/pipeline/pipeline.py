@@ -97,6 +97,8 @@ def da_categoria(nome, regra) -> bool:
         return False
     if regra.get("tambem") and not any(_tem(x, n) for x in regra["tambem"]):
         return False
+    if not all(any(_tem(x, n) for x in grupo) for grupo in regra.get("todos") or []):
+        return False
     if regra.get("kit") and not _KIT.search(n):
         return False
     if any(_tem(x, n) for x in regra.get("nao") or []):
@@ -221,6 +223,7 @@ def _sem_resposta(erro) -> bool:
 
 def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> dict:
     nicho = _nicho_atual()
+    cfg = {**cfg, **((cfg.get("regra_da_categoria") or {}).get("ajustes") or {})}
     cands, falhas = collect_candidates(cfg, shopee)
     log.info("%d produtos candidatos encontrados", len(cands))
     if not cands and falhas:

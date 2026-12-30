@@ -45,12 +45,14 @@ NICHOS = {
         "estojo box 100 pens",
     ],
     "mochila_menina": [
-        "mochila infantil menina", "mochila escolar infantil feminina", "mochila escolar menina rodinhas",
-        "mochila princesa infantil", "kit mochila infantil feminina",
+        "kit mochila escolar rodinhas feminina 3 peças", "kit mochila rodinhas infantil menina lancheira estojo",
+        "kit mochila rodinhas princesas", "kit mochila rodinhas frozen", "kit mochila rodinhas barbie",
+        "kit mochila rodinhas stitch", "kit mochila rodinhas unicórnio",
     ],
     "mochila_menino": [
-        "mochila infantil menino", "mochila escolar infantil masculina", "mochila escolar menino rodinhas",
-        "mochila dinossauro infantil", "kit mochila infantil masculina",
+        "kit mochila escolar rodinhas masculina 3 peças", "kit mochila rodinhas infantil menino lancheira estojo",
+        "kit mochila rodinhas homem aranha", "kit mochila rodinhas marvel", "kit mochila rodinhas dinossauro",
+        "kit mochila rodinhas sonic", "kit mochila rodinhas carros",
     ],
     "agenda": [
         "agenda escolar", "agenda 2027", "planner estudante", "agenda infantil",
@@ -79,18 +81,31 @@ OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "
 # O produto precisa ser da categoria da vez. Sem isso, como o mais barato vem
 # primeiro, um estojo de R$ 10 que aparece na busca de mochila tomaria a vaga dela.
 #   produto: precisa ter um destes; tambem: e mais um destes;
+#   todos: precisa de um termo de cada grupo; ajustes: troca filtros so desta categoria;
 #   kit: so conjuntos; nao: barra estes, a menos que tenha um de "salvo"
 CRIANCA = ["infantil", "criança", "menina", "menino", "juvenil", "kids", "rodinha"]
 MENINA = ["menina", "feminina", "feminino"]
 MENINO = ["menino", "masculina", "masculino"]
+# Mochila no modelo que o dono mandou (30/12/2026): kit com rodinhas, lancheira e
+# estojo, de personagem. Preco nao importa ("quanto maior o preco, maior a
+# qualidade"): sem teto, sem mais barato primeiro, e com piso para nao sair kit
+# simples. Kit bom vende menos unidades, entao o minimo de vendas cai; nota e
+# comissao minimas continuam as mesmas.
+KIT_MOCHILA = [["rodinha", "carrinho", "rodas"], ["lancheira"], ["estojo"]]
+AJUSTES_MOCHILA = {"preco_minimo": 150, "preco_maximo": 100000, "priorizar_menor_preco": False,
+                   "vendas_minimas": 10}
+DE_MENINO = MENINO + ["homem aranha", "homem-aranha", "spider", "dinossauro", "hot wheels", "carros", "sonic", "hulk"]
+DE_MENINA = MENINA + ["princesa", "barbie", "frozen", "unicórnio", "sereia", "bailarina", "minnie"]
 REGRAS = {
     "cadernos": {"produto": ["caderno"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True},
     "canetas": {"produto": ["caneta"]},
     "kit_lapis": {"produto": ["lápis"], "kit": True},
     "lapis": {"produto": ["lápis"]},
-    "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "nao": MENINO, "salvo": MENINA},
-    "mochila_menino": {"produto": ["mochila"], "tambem": CRIANCA, "nao": MENINA, "salvo": MENINO},
+    "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
+                       "nao": DE_MENINO, "salvo": DE_MENINA, "ajustes": AJUSTES_MOCHILA},
+    "mochila_menino": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
+                       "nao": DE_MENINA, "salvo": DE_MENINO, "ajustes": AJUSTES_MOCHILA},
     "canetinhas": {"produto": ["canetinha", "marca texto", "marca-texto", "marcador", "caneta", "giz de cera"]},
     "lapiseira": {"produto": ["lapiseira", "grafite"]},
     "borracha_apontador": {"produto": ["borracha", "apontador"]},

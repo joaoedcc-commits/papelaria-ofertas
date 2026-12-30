@@ -165,12 +165,13 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
     ("kit_lapis", "Lápis de Cor 24 Cores", True),
     ("kit_lapis", "Lápis Infinito Sem Tinta", False),
     ("kit_lapis", "Kit Estojo para Lápis", False),
-    ("mochila_menina", "Mochila Infantil Menina Princesa Rodinhas", True),
-    ("mochila_menina", "Mochila Infantil Unicórnio Escolar", True),
-    ("mochila_menina", "Mochila Infantil Masculina Dinossauro", False),
-    ("mochila_menino", "Mochila Escolar Infantil Masculina Carros", True),
-    ("mochila_menino", "Mochila Infantil Menino e Menina Escolar", True),
-    ("mochila_menino", "Mochila Escolar Feminina Infantil Rosa", False),
+    ("mochila_menino", "Marvel Kit Mochila de Rodinhas Infantil Homem-Aranha 3 Peças com Lancheira e Estojo Escolar Menino", True),
+    ("mochila_menina", "Marvel Kit Mochila de Rodinhas Infantil Homem-Aranha 3 Peças com Lancheira e Estojo Escolar Menino", False),
+    ("mochila_menina", "Kit Mochila Escolar Feminina com Rodinhas 3 Peças + Lancheira Térmica + Estojo Infantil", True),
+    ("mochila_menino", "Kit Mochila Rodinhas Princesas Disney Lancheira Estojo", False),
+    ("mochila_menina", "Kit Mochila Rodinhas Princesas Disney Lancheira Estojo", True),
+    ("mochila_menino", "Kit Mochila Escolar Rodinhas Lancheira Estojo Menino e Menina", True),
+    ("mochila_menino", "Mochila Infantil Dinossauro Rodinhas", False),
     ("mochila_menino", "Estojo Escolar Infantil Menino", False),
     ("mochila_menina", "Mochila Escolar Feminina Universitária", False),
 ])
@@ -211,3 +212,28 @@ def test_fila_so_anda_depois_de_publicar(tmp_path, monkeypatch):
             saiu.append(ler())
             db.add(HOJE, "enviado", str(ciclo), {"itemId": str(ciclo), "productName": f"P {ciclo}"})
     assert saiu == seq
+
+
+def test_mochila_ignora_teto_e_menor_preco():
+    from modules.db.store import Store
+    from modules.pipeline.pipeline import run_cycle
+    regra = _rodizio().REGRAS["mochila_menino"]
+    itens = [dict(itemId=str(i), productName=f"Kit Mochila Rodinhas Menino Lancheira Estojo M{i}", imageUrl="http://i/x.jpg",
+                  price=str(preco), offerLink=f"https://s.shopee.com.br/{i}", ratingStar="4.9", commissionRate="0.13",
+                  commission=str(preco * 0.13), sales=40, priceDiscountRate=10)
+             for i, preco in enumerate([69, 180, 749], start=1)]
+
+    class Shopee:
+        def search_page(self, kw, page=1, limit=50, sort_type=2): return itens, False
+        def get_product(self, iid): return next(p for p in itens if p["itemId"] == str(iid))
+
+    class WA:
+        def send_image(self, *a): pass
+
+    def ia(system, user): return "Kit completo pra escola!"
+
+    cfg = {**CFG, "usar_link_curto": False, "cache_busca_minutos": 0, "regra_da_categoria": regra}
+    db = Store(":memory:")
+    r = [run_cycle(cfg, Shopee(), ia, WA(), db, HOJE, True, "g") for _ in range(3)]
+    assert {x["product"]["price"] for x in r[:2]} == {"180", "749"}
+    assert r[2]["status"] == "sem_produto"
