@@ -8,3 +8,4 @@
 2026-12-30T19:03:16 | x1 desde 2026-12-30T19:03:16 | envio sem resposta no WhatsApp (mochila_menina): pode nao estar saindo
 2026-12-30T19:28:05 | x1 desde 2026-12-30T19:28:05 | envio sem resposta no WhatsApp (borracha_apontador): pode nao estar saindo
 2026-12-30T20:00:47 | x1 desde 2026-12-30T20:00:47 | busca falhou em 4 consulta(s): estojo escolar p1: error [10000]: System Error
+2026-12-30T20:19:10 | x1 desde 2026-12-30T20:19:10 | envio sem resposta no WhatsApp (kit_lapis_cor): pode nao estar saindo
