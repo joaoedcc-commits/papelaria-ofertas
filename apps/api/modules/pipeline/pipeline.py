@@ -77,6 +77,33 @@ def _ano_vencido(nome, hoje) -> bool:
     return bool(anos) and max(anos) < minimo
 
 
+def _sem_finalidade(n) -> str:
+    """Tira o "para caderno", "porta caneta", "capa de caderno": dizem para que o
+    produto serve, nao o que ele e."""
+    return re.sub(r"\b(?:para|pra|p/|porta|(?:capa|suporte|adesivo|caneca) de|organizador(?:es)?(?: de)?)[ -]?(?:o |a |os |as )?\w+", " ", n)
+
+
+_KIT = re.compile(r"\b(?:kit|kits|jogo|conjunto|caixa|pacote|combo)\b"
+                  r"|\b(?:[2-9]|[1-9]\d{1,2})\s*(?:x|un|und|unid|unidades?|pcs?|pecas?|cores|canetas?|lapis)\b")
+
+
+def da_categoria(nome, regra) -> bool:
+    """O produto e mesmo da categoria da vez? (REGRAS no rodizio.py)"""
+    if not regra:
+        return True
+    n = re.sub(r"\s+", " ", _sem_acento(nome))
+    produto = _sem_finalidade(n)
+    if not any(_tem(x, produto) for x in regra.get("produto") or []):
+        return False
+    if regra.get("tambem") and not any(_tem(x, n) for x in regra["tambem"]):
+        return False
+    if regra.get("kit") and not _KIT.search(n):
+        return False
+    if any(_tem(x, n) for x in regra.get("nao") or []):
+        return any(_tem(x, n) for x in regra.get("salvo") or [])
+    return True
+
+
 def e_papelaria(nome, cfg, hoje=None) -> bool:
     """So deixa passar material escolar: a busca da Shopee por "lapis" tambem traz
     lapis de olho, "regua" traz regua de energia e "mochila" traz a de notebook.
@@ -95,7 +122,7 @@ def e_papelaria(nome, cfg, hoje=None) -> bool:
     deve = cfg.get("nome_deve_conter") or []
     if not deve:
         return True
-    produto = re.sub(r"\b(?:para|pra|p/|porta|(?:capa|suporte|adesivo|caneca) de|organizador(?:es)?(?: de)?)[ -]?(?:o |a |os |as )?\w+", " ", n)
+    produto = _sem_finalidade(n)
     achados = [x for x in deve if _tem(x, produto)]
     exige = {_sem_acento(k): v for k, v in (cfg.get("exige_junto") or {}).items()}
     for termo in achados:
@@ -206,8 +233,9 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
         return {"status": "erro", "error": erro}
 
     antes = len(cands)
-    cands = [p for p in cands if e_papelaria(p.get("productName"), cfg, now)]
-    log.info("%d de %d candidatos sao papelaria de verdade", len(cands), antes)
+    cands = [p for p in cands if e_papelaria(p.get("productName"), cfg, now)
+             and da_categoria(p.get("productName"), cfg.get("regra_da_categoria"))]
+    log.info("%d de %d candidatos sao papelaria da categoria da vez", len(cands), antes)
 
     def _aprovados(janela_dias):
         sel = [p for p in cands if not db.recently_sent(p.get("itemId"), now, janela_dias)

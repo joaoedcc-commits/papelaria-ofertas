@@ -138,3 +138,42 @@ def test_prioriza_os_menores_precos():
     print(saiu)
     r = run_cycle({**base, "priorizar_menor_preco": False}, Shopee(), ia, None, Store(":memory:"), HOJE, False)
     assert float(r["product"]["price"]) > 100
+
+
+def _rodizio():
+    spec = importlib.util.spec_from_file_location("rodizio_cat", API / "rodizio.py")
+    r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
+    return r
+
+
+def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
+    r = _rodizio()
+    assert set(r.REGRAS) == set(r.NICHOS) == set(r.ORDEM)
+    seq = r._sequencia(r._pesos())
+    assert all(seq.count(n) == 4 for n in r.PRIORIDADE)
+    assert sum(n in r.PRIORIDADE for n in seq) / len(seq) >= 0.66
+    metade = seq[:len(seq) // 2]
+    assert all(n in metade for n in r.PRIORIDADE)
+
+
+@pytest.mark.parametrize("nicho,nome,passa", [
+    ("cadernos", "Kit 5 Cadernos Escolares Brochura", True),
+    ("cadernos", "Estojo Escolar Grande", False),
+    ("kit_canetas", "Kit 10 Canetas Gel Coloridas", True),
+    ("kit_canetas", "Caneta Esferográfica Azul Caixa 50 Unidades", True),
+    ("kit_canetas", "Caneta Gel Preta 0.5", False),
+    ("kit_lapis", "Lápis de Cor 24 Cores", True),
+    ("kit_lapis", "Lápis Infinito Sem Tinta", False),
+    ("kit_lapis", "Kit Estojo para Lápis", False),
+    ("mochila_menina", "Mochila Infantil Menina Princesa Rodinhas", True),
+    ("mochila_menina", "Mochila Infantil Unicórnio Escolar", True),
+    ("mochila_menina", "Mochila Infantil Masculina Dinossauro", False),
+    ("mochila_menino", "Mochila Escolar Infantil Masculina Carros", True),
+    ("mochila_menino", "Mochila Infantil Menino e Menina Escolar", True),
+    ("mochila_menino", "Mochila Escolar Feminina Infantil Rosa", False),
+    ("mochila_menino", "Estojo Escolar Infantil Menino", False),
+    ("mochila_menina", "Mochila Escolar Feminina Universitária", False),
+])
+def test_produto_e_da_categoria_da_vez(nicho, nome, passa):
+    from modules.pipeline.pipeline import da_categoria
+    assert da_categoria(nome, _rodizio().REGRAS[nicho]) is passa

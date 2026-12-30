@@ -14,17 +14,23 @@ NICHOS = {
         "caderno brochura", "caderno espiral infantil", "caderno de desenho",
         "caderno caligrafia",
     ],
+    "kit_canetas": [
+        "kit caneta", "kit caneta colorida", "kit caneta gel", "kit caneta esferográfica",
+        "kit caneta fofa", "caneta caixa 50 unidades",
+    ],
     "canetas": [
-        "kit caneta", "caneta esferográfica", "caneta gel", "kit caneta colorida",
-        "caneta apagável", "caneta fofa",
+        "caneta esferográfica", "caneta gel", "caneta apagável", "caneta fofa",
     ],
     "canetinhas": [
         "canetinha hidrográfica", "marca texto", "kit marca texto pastel",
         "caneta ponta pincel", "giz de cera",
     ],
+    "kit_lapis": [
+        "kit lápis de escrever", "kit lápis preto", "kit lápis escolar", "lápis de cor 24 cores",
+        "lápis de cor 12 cores", "kit lápis grafite hb",
+    ],
     "lapis": [
-        "lápis de cor", "lápis de escrever", "kit lápis preto", "lápis grafite hb",
-        "kit lápis escolar",
+        "lápis de escrever", "lápis grafite hb", "lápis tabuada", "lápis de cor",
     ],
     "lapiseira": [
         "lapiseira", "lapiseira 0.7", "kit lapiseira grafite", "grafite 0.7",
@@ -37,9 +43,13 @@ NICHOS = {
         "estojo escolar", "estojo escolar infantil", "estojo grande lápis",
         "estojo box 100 pens",
     ],
-    "mochila": [
-        "mochila escolar infantil", "mochila infantil", "mochila escolar juvenil",
-        "mochila escolar rodinhas", "kit mochila lancheira estojo",
+    "mochila_menina": [
+        "mochila infantil menina", "mochila escolar infantil feminina", "mochila escolar menina rodinhas",
+        "mochila princesa infantil", "kit mochila infantil feminina",
+    ],
+    "mochila_menino": [
+        "mochila infantil menino", "mochila escolar infantil masculina", "mochila escolar menino rodinhas",
+        "mochila dinossauro infantil", "kit mochila infantil masculina",
     ],
     "agenda": [
         "agenda escolar", "agenda 2027", "planner estudante", "agenda infantil",
@@ -56,12 +66,39 @@ NICHOS = {
     ],
 }
 
-# Categorias com prioridade saem o dobro de vezes.
-PRIORIDADE = ["cadernos", "canetas", "lapis", "mochila", "estojo"]
+# Prioridade pedida pelo dono (30/12/2026): cadernos escolares, kit de lapis, kit
+# de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
+# demais, 1 vez. Da 2 de cada 3 publicacoes para as prioritarias.
+PRIORIDADE = ["cadernos", "kit_canetas", "mochila_menina", "kit_lapis", "mochila_menino"]
+RODADAS_PRIORIDADE = 4
 
-# As demais entram entre as de prioridade, uma a uma.
-OUTROS = ["canetinhas", "lapiseira", "borracha_apontador", "agenda", "regua",
-          "cola_tesoura", "kit_escolar"]
+OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "estojo",
+          "agenda", "regua", "cola_tesoura", "kit_escolar"]
+
+# O produto precisa ser da categoria da vez. Sem isso, como o mais barato vem
+# primeiro, um estojo de R$ 10 que aparece na busca de mochila tomaria a vaga dela.
+#   produto: precisa ter um destes; tambem: e mais um destes;
+#   kit: so conjuntos; nao: barra estes, a menos que tenha um de "salvo"
+CRIANCA = ["infantil", "criança", "menina", "menino", "juvenil", "kids", "rodinha"]
+MENINA = ["menina", "feminina", "feminino"]
+MENINO = ["menino", "masculina", "masculino"]
+REGRAS = {
+    "cadernos": {"produto": ["caderno"]},
+    "kit_canetas": {"produto": ["caneta"], "kit": True},
+    "canetas": {"produto": ["caneta"]},
+    "kit_lapis": {"produto": ["lápis"], "kit": True},
+    "lapis": {"produto": ["lápis"]},
+    "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "nao": MENINO, "salvo": MENINA},
+    "mochila_menino": {"produto": ["mochila"], "tambem": CRIANCA, "nao": MENINA, "salvo": MENINO},
+    "canetinhas": {"produto": ["canetinha", "marca texto", "marca-texto", "marcador", "caneta", "giz de cera"]},
+    "lapiseira": {"produto": ["lapiseira", "grafite"]},
+    "borracha_apontador": {"produto": ["borracha", "apontador"]},
+    "estojo": {"produto": ["estojo"]},
+    "agenda": {"produto": ["agenda", "planner"]},
+    "regua": {"produto": ["régua", "esquadro", "transferidor", "compasso"]},
+    "cola_tesoura": {"produto": ["tesoura", "cola", "massinha", "massa de modelar", "guache"]},
+    "kit_escolar": {"produto": ["kit", "material escolar"]},
+}
 
 # Ordem unica (para relatorios e para saber quais nichos existem).
 ORDEM = PRIORIDADE + OUTROS
@@ -71,7 +108,7 @@ PESO_ARQUIVO = "nichos_peso.json"
 
 
 def _pesos() -> dict:
-    """Rodadas de cada nicho = base (2 para prioridade) x multiplicador medido.
+    """Rodadas de cada nicho = base (RODADAS_PRIORIDADE ou 1) x multiplicador medido.
 
     O multiplicador vem de data/nichos_peso.json, escrito pelo checar_visitas.py
     a partir dos cliques (ou, sem cliques recentes, das conversoes) da Shopee.
@@ -88,7 +125,7 @@ def _pesos() -> dict:
         extra = {}
     bruto = {}
     for nicho in ORDEM:
-        base = 2 if nicho in PRIORIDADE else 1
+        base = RODADAS_PRIORIDADE if nicho in PRIORIDADE else 1
         try:
             mult = float(extra.get(nicho, 1))
         except (TypeError, ValueError):
@@ -104,23 +141,30 @@ def _pesos() -> dict:
 
 
 def _sequencia(pesos: dict) -> list:
-    """Distribui as rodadas sem dois nichos iguais seguidos.
+    """Distribui as rodadas espalhadas, sem dois nichos iguais seguidos.
 
-    Entre nichos com a mesma contagem, entra primeiro o que ficou mais tempo
-    sem sair: assim as duas rodadas de um nicho nao caem lado a lado no fim.
+    Round-robin ponderado suave: cada nicho acumula seu peso a cada passo e o
+    maior saldo sai, pagando o total. Nichos pesados ficam bem espalhados, sem
+    sobrar um bloco repetido no fim da volta.
     """
-    fila = []
-    for nicho, peso in pesos.items():
-        fila += [nicho] * int(peso)
-    saida, anterior, ultimo = [], None, {}
-    while fila:
-        # mais pesado primeiro; no empate, quem saiu ha mais tempo
-        fila.sort(key=lambda n: (-fila.count(n), ultimo.get(n, -1)))
-        escolha = next((n for n in fila if n != anterior), fila[0])
+    total = sum(int(v) for v in pesos.values())
+    saldo = {n: 0 for n in pesos}
+    saida = []
+    for _ in range(total):
+        for n, v in pesos.items():
+            saldo[n] += int(v)
+        escolha = max((n for n in pesos if int(pesos[n]) > 0 and n != (saida[-1] if saida else None)),
+                      key=lambda n: saldo[n])
+        saldo[escolha] -= total
         saida.append(escolha)
-        fila.remove(escolha)
-        anterior = escolha
-        ultimo[escolha] = len(saida)
+    # Fim da volta emenda com o inicio da proxima: troca o ultimo por um
+    # item do meio que nao repita vizinho, se os dois pontas forem iguais.
+    if len(saida) > 3 and saida[0] == saida[-1]:
+        for k in range(len(saida) // 2, len(saida) - 2):
+            a, b = saida[k - 1], saida[k + 1]
+            if saida[-1] not in (a, b) and saida[k] not in (saida[-2], saida[0]):
+                saida[k], saida[-1] = saida[-1], saida[k]
+                break
     return saida
 
 
@@ -148,6 +192,7 @@ def main():
         print("modo teste: rodizio parado")
         return
     cfg["palavras_de_busca"] = NICHOS[proximo]
+    cfg["regra_da_categoria"] = REGRAS[proximo]
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
 
     estado.parent.mkdir(parents=True, exist_ok=True)
