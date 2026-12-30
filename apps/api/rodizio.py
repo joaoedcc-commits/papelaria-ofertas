@@ -102,7 +102,8 @@ DE_MENINO = MENINO + ["homem aranha", "homem-aranha", "spider", "dinossauro", "h
 DE_MENINA = MENINA + ["princesa", "barbie", "frozen", "unicórnio", "sereia", "bailarina", "minnie"]
 REGRAS = {
     "cadernos": {"produto": ["caderno"]},
-    "kit_canetas": {"produto": ["caneta"], "kit": True},
+    "kit_canetas": {"produto": ["caneta"], "kit": True,
+                    "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno"]},
     "canetas": {"produto": ["caneta"]},
     "kit_lapis_cor": {"produto": ["lápis de cor", "lápis cor"], "kit": True},
     "kit_lapis": {"produto": ["lápis"], "kit": True, "nao": ["lápis de cor", "lápis cor"]},

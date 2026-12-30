@@ -162,6 +162,7 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
     ("kit_canetas", "Kit 10 Canetas Gel Coloridas", True),
     ("kit_canetas", "Caneta Esferográfica Azul Caixa 50 Unidades", True),
     ("kit_canetas", "Caneta Gel Preta 0.5", False),
+    ("kit_canetas", "Kit 4 Canetas Marcadoras Ponta Longa para Furos Profundos Construção", False),
     ("kit_lapis_cor", "Lápis de Cor 24 Cores Faber-Castell", True),
     ("kit_lapis_cor", "Kit 12 Lápis de Escrever Preto HB", False),
     ("kit_lapis", "Lápis de Cor 24 Cores", False),
