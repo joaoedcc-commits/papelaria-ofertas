@@ -8,7 +8,7 @@ import os
 import random
 import re
 
-BRAND = "✏️ Grupo Papelaria — material escolar com desconto todo dia!"
+BRAND = "✏️ Papelaria Encantada — material escolar com desconto todo dia!"
 
 STYLES = {
     "urgencia": "convide a conferir logo, sem prometer prazo nem estoque",
