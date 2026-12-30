@@ -193,6 +193,16 @@ def main():
         return
     cfg["palavras_de_busca"] = NICHOS[proximo]
     cfg["regra_da_categoria"] = REGRAS[proximo]
+    # Ritmo pedido pelo dono (30/12/2026): 10 minutos entre um produto e outro.
+    # Mora em data/ritmo.json, como no Bolso Feliz: o settings.json e regravado a
+    # cada ciclo e um commit nele pode dar conflito com o robo ligado.
+    try:
+        ritmo = json.loads((ROOT / "data" / "ritmo.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        ritmo = {}
+    for chave in ("mensagens_por_hora", "intervalo_minimo_minutos", "tolerancia_minutos", "variacao_minutos"):
+        if chave in ritmo:
+            cfg[chave] = int(ritmo[chave])
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
 
     estado.parent.mkdir(parents=True, exist_ok=True)

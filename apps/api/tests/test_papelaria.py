@@ -177,3 +177,20 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
 def test_produto_e_da_categoria_da_vez(nicho, nome, passa):
     from modules.pipeline.pipeline import da_categoria
     assert da_categoria(nome, _rodizio().REGRAS[nicho]) is passa
+
+
+def test_dez_minutos_entre_um_produto_e_outro():
+    from datetime import timedelta
+    from modules.scheduler.schedule import next_due_slot
+    ritmo = json.loads((API.parents[1] / "data" / "ritmo.json").read_text(encoding="utf-8"))
+    cfg = {**CFG, **ritmo}
+    t, feitos, envios = datetime(2026, 12, 31, 8, 0), set(), []
+    while t < datetime(2026, 12, 31, 23, 59):
+        s = next_due_slot(t, cfg, feitos, len(feitos), envios[-1] if envios else None)
+        if s:
+            feitos.add(s); envios.append(t)
+        t += timedelta(minutes=5, seconds=15)
+    vaos = [b - a for a, b in zip(envios, envios[1:])]
+    assert min(vaos) >= timedelta(minutes=10) and max(vaos) <= timedelta(minutes=16)
+    assert 65 <= len(envios) <= 78
+    print(len(envios), min(vaos), max(vaos))
