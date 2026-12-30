@@ -15,6 +15,14 @@ NICHOS = {
         "caderno 10 matérias jandaia", "caderno 10 matérias tilibra", "caderno 12 matérias capa dura",
         "caderno 15 matérias capa dura", "caderno 20 matérias capa dura",
     ],
+    "caderno_1_feminino": [
+        "caderno 1 matéria feminino", "kit cadernos universitários 1 matéria feminino", "caderno 1 matéria stella",
+        "kit cadernos 1 matéria 80 folhas", "caderno 1 matéria capa dura feminino", "caderno universitário 1 matéria",
+    ],
+    "caderno_1_masculino": [
+        "caderno 1 matéria masculino", "kit cadernos universitários 1 matéria masculino", "caderno 1 matéria flow",
+        "kit cadernos 1 matéria 80 folhas", "caderno 1 matéria capa dura masculino", "caderno universitário 1 matéria",
+    ],
     "cadernos": [
         "caderno escolar", "kit caderno escolar", "caderno brochura", "caderno espiral infantil",
         "caderno de desenho", "caderno caligrafia",
@@ -81,11 +89,12 @@ NICHOS = {
 # escrever, kit de lapis de cor, kit de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
 # demais, 1 vez. Da 7 de cada 10 publicacoes para as prioritarias.
 PRIORIDADE = ["caderno_materias", "kit_canetas", "mochila_menina", "kit_lapis_cor", "mochila_menino", "kit_lapis",
-              "cadernos"]
+              "caderno_1_feminino", "caderno_1_masculino", "cadernos"]
 RODADAS_PRIORIDADE = 4
 # O dono pediu mais cadernos de 10 materias capa dura (modelo Jandaia Stella): eles
 # saem 4 vezes por volta e os demais cadernos, 2.
-RODADAS = {"cadernos": 2}
+# Os de 1 materia (modelo kit Loop feminino, "so que masculino tambem") somam 4: 2 e 2.
+RODADAS = {"cadernos": 2, "caderno_1_feminino": 2, "caderno_1_masculino": 2}
 
 OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "estojo",
           "agenda", "regua", "cola_tesoura", "kit_escolar"]
@@ -93,6 +102,7 @@ OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "
 # O produto precisa ser da categoria da vez. Sem isso, como o mais barato vem
 # primeiro, um estojo de R$ 10 que aparece na busca de mochila tomaria a vaga dela.
 #   produto: precisa ter um destes; tambem: e mais um destes;
+#   preferir: quem tem um destes passa na frente (os demais so completam);
 #   todos: precisa de um termo de cada grupo; ajustes: troca filtros so desta categoria;
 #   kit: so conjuntos; nao: barra estes, a menos que tenha um de "salvo"
 CRIANCA = ["infantil", "criança", "menina", "menino", "juvenil", "kids", "rodinha"]
@@ -108,9 +118,17 @@ AJUSTES_MOCHILA = {"preco_minimo": 150, "preco_maximo": 500, "priorizar_menor_pr
                    "vendas_minimas": 10}
 DE_MENINO = MENINO + ["homem aranha", "homem-aranha", "spider", "dinossauro", "hot wheels", "carros", "sonic", "hulk"]
 DE_MENINA = MENINA + ["princesa", "barbie", "frozen", "unicórnio", "sereia", "bailarina", "minnie"]
+UMA_MATERIA = [["1 matéria", "1 mat", "uma matéria"]]
+FORA_CADERNO_1 = ["música", "inteligente", "disco", "moleskine", "sketchbook", "caligrafia", "caneta"]
+CADERNO_FEM = MENINA + ["stella", "stela", "loop", "conto de fada", "barbie", "hello kitty", "hug me"]
+CADERNO_MASC = MENINO + ["flow", "futebol", "homem aranha", "homem-aranha", "sonic", "carros"]
 REGRAS = {
     "caderno_materias": {"produto": ["caderno"], "todos": [["matéria", "universitário"], ["capa dura"]],
                          "nao": ["1 matéria", "moleskine", "sketchbook", "caligrafia", "refil"]},
+    "caderno_1_feminino": {"produto": ["caderno"], "todos": UMA_MATERIA, "nao": CADERNO_MASC, "salvo": CADERNO_FEM,
+                           "nunca": FORA_CADERNO_1, "preferir": CADERNO_FEM, "ajustes": {"vendas_minimas": 20}},
+    "caderno_1_masculino": {"produto": ["caderno"], "todos": UMA_MATERIA, "nao": CADERNO_FEM, "salvo": CADERNO_MASC,
+                            "nunca": FORA_CADERNO_1, "preferir": CADERNO_MASC, "ajustes": {"vendas_minimas": 20}},
     "cadernos": {"produto": ["caderno"], "nao": ["moleskine", "sketchbook", "stencil"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True,
                     "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno"]},

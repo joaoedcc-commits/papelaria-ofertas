@@ -8,8 +8,8 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
 
 ## O que muda em relação ao Bolso Feliz
 
-- **17 categorias em rodízio** (`apps/api/rodizio.py`): caderno de 10 matérias capa dura, kit de canetas, kit de lápis de escrever, kit de lápis de cor, mochila infantil de menina
-  e de menino saem 4 vezes por volta e os demais cadernos, 2 (7 de cada 10 publicações); as outras 10 saem 1 vez.
+- **19 categorias em rodízio** (`apps/api/rodizio.py`): caderno de 10 matérias capa dura, kit de canetas, kit de lápis de escrever, kit de lápis de cor, mochila infantil de menina
+  e de menino saem 4 vezes por volta os cadernos de 1 matéria (feminino e masculino) e os demais, 2 cada (3 de cada 4 publicações); as outras 10 saem 1 vez.
 - **Categoria da vez** (`REGRAS` no mesmo arquivo): na vez da mochila só sai mochila, na vez do kit só sai kit.
 - **Filtro de nome** (`settings.json`):
   - `nome_deve_conter`: o produto precisa ter um destes termos.

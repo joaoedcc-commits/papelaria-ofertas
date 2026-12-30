@@ -114,7 +114,7 @@ class Store:
         return {r[0] for r in rows}
 
     def last_sent_at(self):
-        r = self.db.execute("SELECT created_at FROM posts WHERE status='enviado' "
+        r = self.db.execute("SELECT created_at FROM posts WHERE status IN ('enviado','incerto') "
                             "ORDER BY id DESC LIMIT 1").fetchone()
         return datetime.fromisoformat(r[0]) if r else None
 

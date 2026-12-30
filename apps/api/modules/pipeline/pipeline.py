@@ -101,6 +101,8 @@ def da_categoria(nome, regra) -> bool:
         return False
     if regra.get("kit") and not _KIT.search(n):
         return False
+    if any(_tem(x, n) for x in regra.get("nunca") or []):
+        return False
     if any(_tem(x, n) for x in regra.get("nao") or []):
         return any(_tem(x, n) for x in regra.get("salvo") or [])
     return True
@@ -143,6 +145,14 @@ def _mais_baratos_primeiro(aprovados) -> list:
     concorre com mochila, nao com lapis.
     """
     return sorted(aprovados, key=lambda p: (int(float(p["price"]) // 5), -p["score"]))
+
+
+def _preferidos_primeiro(aprovados, regra) -> list:
+    """Quem tem um termo de "preferir" vem antes; a ordem dentro de cada grupo nao muda."""
+    termos = (regra or {}).get("preferir") or []
+    if not termos:
+        return aprovados
+    return sorted(aprovados, key=lambda p: not any(_tem(x, _sem_acento(p.get("productName"))) for x in termos))
 
 
 def collect_candidates(cfg, shopee) -> tuple[list, list]:
@@ -256,7 +266,7 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
         aprovados = rank(unicos, _filters(cfg), cfg.get("pesos"), top=len(unicos))
         if cfg.get("priorizar_menor_preco"):
             aprovados = _mais_baratos_primeiro(aprovados)
-        return aprovados[:8]
+        return _preferidos_primeiro(aprovados, cfg.get("regra_da_categoria"))[:8]
 
     ranked = _aprovados(float(cfg["nao_repetir_dias"]))
     horas = float(cfg.get("repetir_apos_horas") or 0)

@@ -167,6 +167,13 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
     ("caderno_materias", "Caderno 10 Matérias Jandaia Stella 160 Folhas Capa Dura Grande Feminino Estampas Sortidas", True),
     ("caderno_materias", "Caderno 20 Matérias Universitário Capa Dura Com Preto Rosa Escolar Credeal", True),
     ("caderno_materias", "Kit 2 Cadernos Universitários Capa Dura 1 Matéria Com 80 Folhas", False),
+    ("caderno_1_feminino", "Kit 5 Cadernos Universitários 1 Matéria 80 Folhas Loop  Feminino Pauta", True),
+    ("caderno_1_masculino", "Kit 5 Cadernos Universitários 1 Matéria 80 Folhas Loop  Feminino Pauta", False),
+    ("caderno_1_masculino", "KIT 10 CADERNOS 1 Matéria Espiral Capa Dura 80 Folhas Masculino - Flow", True),
+    ("caderno_1_feminino", "KIT 10 CADERNOS 1 Matéria Espiral Capa Dura 80 Folhas Masculino - Flow", False),
+    ("caderno_1_masculino", "Kit Cadernos 1 Materia Capa Dura MASCULINO FEMININO", True),
+    ("caderno_1_feminino", "Caderno 10 Matérias Feminino Capa Dura", False),
+    ("caderno_1_feminino", "Caderno de Música 1 Matéria Feminino", False),
     ("caderno_materias", "Caderno Brochura 48 folhas Capa Dura Escolar Infantil", False),
     ("kit_canetas", "Kit 10 Canetas Gel Coloridas", True),
     ("kit_canetas", "Caneta Esferográfica Azul Caixa 50 Unidades", True),
@@ -250,3 +257,18 @@ def test_mochila_ate_500_sem_menor_preco():
     r = [run_cycle(cfg, Shopee(), ia, WA(), db, HOJE, True, "g") for _ in range(3)]
     assert {x["product"]["price"] for x in r[:2]} == {"180", "499"}
     assert r[2]["status"] == "sem_produto"
+
+
+def test_caderno_com_genero_passa_na_frente_do_neutro():
+    from modules.pipeline.pipeline import _preferidos_primeiro
+    regra = _rodizio().REGRAS["caderno_1_masculino"]
+    nomes = ["Caderno 1 Matéria Preto", "Caderno 1 Matéria Masculino", "Caderno 1 Matéria Flow"]
+    ordem = [p["productName"] for p in _preferidos_primeiro([{"productName": n} for n in nomes], regra)]
+    assert ordem == [nomes[1], nomes[2], nomes[0]]
+
+
+def test_envio_incerto_tambem_conta_no_intervalo():
+    from modules.db.store import Store
+    db = Store(":memory:")
+    db.add(HOJE, "incerto", "09:00", {"itemId": "1", "productName": "Caderno"})
+    assert db.last_sent_at() == HOJE

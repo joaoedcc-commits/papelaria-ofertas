@@ -21,7 +21,8 @@ def nicho(c, nome):
     import json
     from datetime import datetime
     import rodizio
-    from modules.pipeline.pipeline import _filters, _mais_baratos_primeiro, da_categoria, e_papelaria
+    from modules.pipeline.pipeline import (_filters, _mais_baratos_primeiro, _preferidos_primeiro,
+                                           da_categoria, e_papelaria)
     from modules.scoring.scorer import rank
     from modules.settings import load_settings
     regra = rodizio.REGRAS[nome]
@@ -43,6 +44,7 @@ def nicho(c, nome):
             if float(p.get("priceDiscountRate") or 0) <= float(cfg.get("desconto_maximo", 60))]
     if cfg.get("priorizar_menor_preco"):
         bons = _mais_baratos_primeiro(bons)
+    bons = _preferidos_primeiro(bons, regra)
     print(f"{len(vistos)} achados, {len(certos)} da categoria, {len(bons)} aprovados, {falhas} buscas com erro")
     for p in bons[:25]:
         print(linha(p))
