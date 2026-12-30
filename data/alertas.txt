@@ -4,3 +4,4 @@
 2026-12-30T14:54:45 | x1 desde 2026-12-30T14:54:45 | envio sem resposta no WhatsApp (kit_lapis): pode nao estar saindo
 2026-12-30T18:20:45 | x1 desde 2026-12-30T18:20:45 | envio sem resposta no WhatsApp (canetinhas): pode nao estar saindo
 2026-12-30T18:38:17 | x1 desde 2026-12-30T18:38:17 | envio sem resposta no WhatsApp (caderno_materias): pode nao estar saindo
+2026-12-30T18:46:10 | x1 desde 2026-12-30T18:46:10 | envio sem resposta no WhatsApp (kit_canetas): pode nao estar saindo
