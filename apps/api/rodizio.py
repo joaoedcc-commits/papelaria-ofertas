@@ -88,11 +88,11 @@ MENINA = ["menina", "feminina", "feminino"]
 MENINO = ["menino", "masculina", "masculino"]
 # Mochila no modelo que o dono mandou (30/12/2026): kit com rodinhas, lancheira e
 # estojo, de personagem. Preco nao importa ("quanto maior o preco, maior a
-# qualidade"): sem teto, sem mais barato primeiro, e com piso para nao sair kit
+# qualidade"), com teto de R$ 500: sem mais barato primeiro, e com piso para nao sair kit
 # simples. Kit bom vende menos unidades, entao o minimo de vendas cai; nota e
 # comissao minimas continuam as mesmas.
 KIT_MOCHILA = [["rodinha", "carrinho", "rodas"], ["lancheira"], ["estojo"]]
-AJUSTES_MOCHILA = {"preco_minimo": 150, "preco_maximo": 100000, "priorizar_menor_preco": False,
+AJUSTES_MOCHILA = {"preco_minimo": 150, "preco_maximo": 500, "priorizar_menor_preco": False,
                    "vendas_minimas": 10}
 DE_MENINO = MENINO + ["homem aranha", "homem-aranha", "spider", "dinossauro", "hot wheels", "carros", "sonic", "hulk"]
 DE_MENINA = MENINA + ["princesa", "barbie", "frozen", "unicórnio", "sereia", "bailarina", "minnie"]

@@ -214,14 +214,14 @@ def test_fila_so_anda_depois_de_publicar(tmp_path, monkeypatch):
     assert saiu == seq
 
 
-def test_mochila_ignora_teto_e_menor_preco():
+def test_mochila_ate_500_sem_menor_preco():
     from modules.db.store import Store
     from modules.pipeline.pipeline import run_cycle
     regra = _rodizio().REGRAS["mochila_menino"]
     itens = [dict(itemId=str(i), productName=f"Kit Mochila Rodinhas Menino Lancheira Estojo M{i}", imageUrl="http://i/x.jpg",
                   price=str(preco), offerLink=f"https://s.shopee.com.br/{i}", ratingStar="4.9", commissionRate="0.13",
                   commission=str(preco * 0.13), sales=40, priceDiscountRate=10)
-             for i, preco in enumerate([69, 180, 749], start=1)]
+             for i, preco in enumerate([69, 180, 499, 749], start=1)]
 
     class Shopee:
         def search_page(self, kw, page=1, limit=50, sort_type=2): return itens, False
@@ -235,5 +235,5 @@ def test_mochila_ignora_teto_e_menor_preco():
     cfg = {**CFG, "usar_link_curto": False, "cache_busca_minutos": 0, "regra_da_categoria": regra}
     db = Store(":memory:")
     r = [run_cycle(cfg, Shopee(), ia, WA(), db, HOJE, True, "g") for _ in range(3)]
-    assert {x["product"]["price"] for x in r[:2]} == {"180", "749"}
+    assert {x["product"]["price"] for x in r[:2]} == {"180", "499"}
     assert r[2]["status"] == "sem_produto"
