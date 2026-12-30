@@ -68,6 +68,18 @@ def main():
             conectar(c)
         elif cmd == "status":
             print("Estado:", c.state(), "(open = conectado)")
+            # confere o destino sem mostrar o ID nem o nome de outro grupo (log publico)
+            gid = os.environ.get("WHATSAPP_GROUP_ID", "").strip()
+            filtro = _sem_acento(sys.argv[2]) if len(sys.argv) > 2 else ""
+            alvo = next((g for g in c.groups() if g["id"] == gid), None) if gid else None
+            if not gid:
+                print("Destino: WHATSAPP_GROUP_ID vazio")
+            elif not alvo:
+                print("Destino: ERRADO, o numero nao esta em nenhum grupo com esse ID")
+            elif filtro and filtro not in _sem_acento(alvo["nome"]):
+                print(f"Destino: ERRADO, e um grupo sem '{sys.argv[2]}' no nome")
+            else:
+                print("Destino: OK")
         elif cmd == "grupos":
             # filtro opcional (python whatsapp_setup.py grupos papelaria): no GitHub o log
             # e publico, entao la so aparecem os grupos com esse pedaco no nome
