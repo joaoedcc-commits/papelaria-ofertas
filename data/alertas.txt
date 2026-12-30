@@ -1,0 +1,1 @@
+2026-12-30T11:05:45 | x1 desde 2026-12-30T11:05:45 | busca falhou em 3 consulta(s): caderno escolar p1: error [10000]: System Error
