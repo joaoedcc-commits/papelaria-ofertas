@@ -194,3 +194,20 @@ def test_dez_minutos_entre_um_produto_e_outro():
     assert min(vaos) >= timedelta(minutes=10) and max(vaos) <= timedelta(minutes=16)
     assert 65 <= len(envios) <= 78
     print(len(envios), min(vaos), max(vaos))
+
+
+def test_fila_so_anda_depois_de_publicar(tmp_path, monkeypatch):
+    from modules.db.store import Store
+    r = _rodizio()
+    monkeypatch.setattr(r, "ROOT", tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "settings.json").write_text(json.dumps({**CFG, "modo": "automatico"}), encoding="utf-8")
+    db = Store(tmp_path / "data" / "papelaria.db")
+    ler = lambda: (tmp_path / "data" / "last_keyword.txt").read_text(encoding="utf-8")
+    seq, saiu = r._sequencia(r._pesos()), []
+    for ciclo in range(len(seq) * 2):
+        r.main()
+        if ciclo % 2 == 0:  # um ciclo publica, o seguinte so espera
+            saiu.append(ler())
+            db.add(HOJE, "enviado", str(ciclo), {"itemId": str(ciclo), "productName": f"P {ciclo}"})
+    assert saiu == seq

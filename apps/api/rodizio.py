@@ -4,6 +4,7 @@ para o proximo nicho da fila e grava o nicho usado em data/last_keyword.txt.
 Assim os posts variam entre as categorias de papelaria (cadernos, canetas, mochilas...).
 """
 import json
+import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -168,6 +169,21 @@ def _sequencia(pesos: dict) -> list:
     return saida
 
 
+def _ultimo_registro() -> int:
+    """ID da ultima tentativa de publicacao (enviada ou nao) no historico."""
+    arq = ROOT / "data" / "papelaria.db"
+    if not arq.exists():
+        return 0
+    try:
+        db = sqlite3.connect(arq)
+        try:
+            return int(db.execute("SELECT COALESCE(MAX(id), 0) FROM posts").fetchone()[0])
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return 0
+
+
 def main():
     estado = ROOT / "data" / "last_keyword.txt"
     posicao = ROOT / "data" / "posicao_rodizio.txt"
@@ -177,12 +193,21 @@ def main():
     except FileNotFoundError:
         anterior = ""
     try:
-        pos = int(posicao.read_text(encoding="utf-8").strip())
-    except (FileNotFoundError, ValueError):
+        partes = posicao.read_text(encoding="utf-8").split()
+        pos = int(partes[0])
+        visto = int(partes[1]) if len(partes) > 1 else -1
+    except (FileNotFoundError, ValueError, IndexError):
+        visto = -1
         # primeira vez: continua de onde o rodizio antigo parou, se der
         pos = sequencia.index(anterior) if anterior in sequencia else -1
 
-    pos = (pos + 1) % len(sequencia)
+    # So passa para a proxima categoria depois de uma tentativa de publicar. Com 10
+    # minutos entre ofertas, metade dos ciclos so espera: se eles tambem avancassem
+    # a fila, metade das categorias nunca sairia.
+    ultimo = _ultimo_registro()
+    if ultimo != visto or pos < 0:
+        pos += 1
+    pos %= len(sequencia)
     proximo = sequencia[pos]
 
     cfg_path = ROOT / "settings.json"
@@ -207,7 +232,7 @@ def main():
 
     estado.parent.mkdir(parents=True, exist_ok=True)
     estado.write_text(proximo, encoding="utf-8")
-    posicao.write_text(str(pos), encoding="utf-8")
+    posicao.write_text(f"{pos} {ultimo}", encoding="utf-8")
     print(f"nicho do ciclo: {proximo} ({pos + 1}/{len(sequencia)})")
 
 
