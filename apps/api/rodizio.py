@@ -143,6 +143,10 @@ def main():
 
     cfg_path = ROOT / "settings.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    if cfg.get("modo") != "automatico":
+        # desligado: nao avanca a fila nem gera commit de historico a cada 5 minutos
+        print("modo teste: rodizio parado")
+        return
     cfg["palavras_de_busca"] = NICHOS[proximo]
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
 
