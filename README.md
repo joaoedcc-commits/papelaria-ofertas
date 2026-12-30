@@ -1,0 +1,51 @@
+# Grupo Papelaria: robô de disparo de material escolar
+
+Irmão do Bolso Feliz, com o mesmo motor: busca na Shopee (afiliados), filtra e pontua, escreve a frase com a IA e
+publica no WhatsApp pela UAZAPI. Só publica **papelaria**, com foco no que a criança leva para o colégio.
+O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
+
+**Vem desligado** (`"modo": "teste"` no `settings.json`): não envia nada até você trocar para `"automatico"`.
+
+## O que muda em relação ao Bolso Feliz
+
+- **12 categorias em rodízio** (`apps/api/rodizio.py`): cadernos, canetas, lápis, mochila e estojo saem o dobro;
+  canetinhas, lapiseira, borracha e apontador, agenda, régua, cola e tesoura, e kit escolar completam a volta.
+- **Filtro de nome** (`settings.json`):
+  - `nome_deve_conter`: o produto precisa ter um destes termos.
+  - `nome_nao_pode_conter`: barra lápis de olho, régua de energia, caneta touch, cola quente etc.
+  - `exige_junto`: termos ambíguos só valem com complemento (mochila precisa ser escolar, infantil...).
+  - Agenda e planner de ano vencido são barrados sozinhos.
+- **Ritmo:** 7 mensagens por hora, das 9h às 22h.
+- **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão de 5% ou mais.
+- **Menor preço primeiro** (`priorizar_menor_preco`): em cada categoria sai o produto mais barato entre os aprovados.
+  Nota, vendas, desconto e comissão só decidem entre produtos da mesma faixa de R$ 5.
+- **Repetição:** 30 dias sem repetir; se faltar produto inédito, pode repetir um enviado há mais de 72 horas.
+- **Assinatura:** `BRAND` em `apps/api/modules/copywriter/writer.py`.
+
+## Segredos (Settings → Secrets and variables → Actions)
+
+| Nome | Valor |
+| --- | --- |
+| `SHOPEE_APP_ID` / `SHOPEE_APP_SECRET` | app de afiliado da Shopee (pode ser o mesmo do Bolso Feliz) |
+| `UAZAPI_URL` | Server URL do painel da UAZAPI |
+| `UAZAPI_INSTANCE_TOKEN` | token da instância (o número que vai publicar) |
+| `WHATSAPP_GROUP_ID` | ID do grupo de papelaria (termina em `@g.us`) |
+| `GROQ_API_KEY` | opcional: IA grátis da Groq para a frase de abertura |
+
+## Ligar
+
+1. Crie os segredos.
+2. Em **Actions → Papelaria → Run workflow**, rode `whats-status`, `whats-grupos` (mostra o ID do grupo) e `testar`
+   (monta uma mensagem e mostra, sem enviar).
+3. Troque `"modo"` para `"automatico"` no `settings.json`.
+4. Rode **Actions → Plantao → Run workflow** uma vez. Ele se reagenda sozinho.
+
+Para pausar, volte `"modo"` para `"teste"`.
+
+## Testar no computador
+
+```
+cd apps/api
+pip install -r requirements.txt
+python papelaria.py testar
+```
