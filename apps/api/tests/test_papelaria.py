@@ -152,6 +152,9 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
     seq = r._sequencia(r._pesos())
     assert all(seq.count(n) == 4 for n in r.PRIORIDADE)
     assert sum(n in r.PRIORIDADE for n in seq) / len(seq) >= 0.66
+    # nunca duas nao prioritarias seguidas, nem na emenda da volta
+    volta = seq + seq[:1]
+    assert not any(a not in r.PRIORIDADE and b not in r.PRIORIDADE for a, b in zip(volta, volta[1:]))
     metade = seq[:len(seq) // 2]
     assert all(n in metade for n in r.PRIORIDADE)
 

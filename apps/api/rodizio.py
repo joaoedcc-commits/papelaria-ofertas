@@ -162,7 +162,7 @@ def _pesos() -> dict:
     return pesos
 
 
-def _sequencia(pesos: dict) -> list:
+def _voltas(pesos: dict) -> list:
     """Distribui as rodadas espalhadas, sem dois nichos iguais seguidos.
 
     Round-robin ponderado suave: cada nicho acumula seu peso a cada passo e o
@@ -188,6 +188,19 @@ def _sequencia(pesos: dict) -> list:
                 saida[k], saida[-1] = saida[-1], saida[k]
                 break
     return saida
+
+
+def _sequencia(pesos: dict) -> list:
+    """Intercala as prioritarias com as demais em proporcao constante.
+
+    Numa volta unica, as categorias de peso 1 saiam todas em bloco e o grupo
+    ficava uma hora sem nenhuma prioritaria.
+    """
+    pri = _voltas({n: v for n, v in pesos.items() if n in PRIORIDADE})
+    out = _voltas({n: v for n, v in pesos.items() if n not in PRIORIDADE})
+    marcados = [((i + 0.5) / len(pri), n) for i, n in enumerate(pri)]
+    marcados += [((i + 0.5) / len(out), n) for i, n in enumerate(out)]
+    return [n for _, n in sorted(marcados, key=lambda m: m[0])]
 
 
 def _ultimo_registro() -> int:
