@@ -16,7 +16,7 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
   - `nome_nao_pode_conter`: barra lápis de olho, régua de energia, caneta touch, cola quente etc.
   - `exige_junto`: termos ambíguos só valem com complemento (mochila precisa ser escolar, infantil...).
   - Agenda e planner de ano vencido são barrados sozinhos.
-- **Ritmo:** pelo menos 10 minutos entre um produto e outro (até 6 por hora), das 9h às 22h. Ajuste em `data/ritmo.json`.
+- **Ritmo:** até 7 mensagens por hora, com uns 8 minutos entre um produto e outro, das 9h às 22h. Ajuste em `data/ritmo.json`.
 - **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão de 5% ou mais.
 - **Menor preço primeiro** (`priorizar_menor_preco`): em cada categoria sai o produto mais barato entre os aprovados.
   Nota, vendas, desconto e comissão só decidem entre produtos da mesma faixa de R$ 5.

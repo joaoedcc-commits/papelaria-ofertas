@@ -201,9 +201,9 @@ def main():
         # primeira vez: continua de onde o rodizio antigo parou, se der
         pos = sequencia.index(anterior) if anterior in sequencia else -1
 
-    # So passa para a proxima categoria depois de uma tentativa de publicar. Com 10
-    # minutos entre ofertas, metade dos ciclos so espera: se eles tambem avancassem
-    # a fila, metade das categorias nunca sairia.
+    # So passa para a proxima categoria depois de uma tentativa de publicar. A
+    # maioria dos ciclos so espera o horario: se eles tambem avancassem a fila,
+    # varias categorias nunca sairiam.
     ultimo = _ultimo_registro()
     if ultimo != visto or pos < 0:
         pos += 1
@@ -218,7 +218,7 @@ def main():
         return
     cfg["palavras_de_busca"] = NICHOS[proximo]
     cfg["regra_da_categoria"] = REGRAS[proximo]
-    # Ritmo pedido pelo dono (30/12/2026): 10 minutos entre um produto e outro.
+    # Ritmo pedido pelo dono (30/12/2026): 7 por hora, uns 8 minutos entre ofertas.
     # Mora em data/ritmo.json, como no Bolso Feliz: o settings.json e regravado a
     # cada ciclo e um commit nele pode dar conflito com o robo ligado.
     try:

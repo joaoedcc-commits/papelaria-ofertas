@@ -1,4 +1,4 @@
-# Plantao do Papelaria: fica ligado ~5h30 rodando um ciclo a cada 5 minutos
+# Plantao do Papelaria: fica ligado ~5h30 rodando um ciclo a cada 1 minuto
 # e agenda o proximo sozinho (o cron do GitHub atrasa horas em repositorio novo).
 name: Plantao
 
@@ -61,7 +61,7 @@ jobs:
             echo "LLM_PROVIDER=ollama" >> "$GITHUB_ENV"
           fi
 
-      - name: Ciclos a cada 5 minutos
+      - name: Ciclos a cada 1 minuto
         run: |
           git config user.name "papelaria-ofertas-bot"
           git config user.email "papelaria-ofertas-bot@users.noreply.github.com"
@@ -96,7 +96,7 @@ jobs:
                 echo "pull do historico falhou nesta rodada"
               fi
             fi
-            sleep 300
+            sleep 60   # 1 min: com 5 min o intervalo de 8 minutos virava 5 ou 10
           done
 
       - name: Agendar o proximo plantao (fim)

@@ -179,7 +179,7 @@ def test_produto_e_da_categoria_da_vez(nicho, nome, passa):
     assert da_categoria(nome, _rodizio().REGRAS[nicho]) is passa
 
 
-def test_dez_minutos_entre_um_produto_e_outro():
+def test_sete_por_hora_com_uns_oito_minutos():
     from datetime import timedelta
     from modules.scheduler.schedule import next_due_slot
     ritmo = json.loads((API.parents[1] / "data" / "ritmo.json").read_text(encoding="utf-8"))
@@ -189,10 +189,10 @@ def test_dez_minutos_entre_um_produto_e_outro():
         s = next_due_slot(t, cfg, feitos, len(feitos), envios[-1] if envios else None)
         if s:
             feitos.add(s); envios.append(t)
-        t += timedelta(minutes=5, seconds=15)
+        t += timedelta(minutes=1, seconds=10)
     vaos = [b - a for a, b in zip(envios, envios[1:])]
-    assert min(vaos) >= timedelta(minutes=10) and max(vaos) <= timedelta(minutes=16)
-    assert 65 <= len(envios) <= 78
+    assert min(vaos) >= timedelta(minutes=8) and max(vaos) <= timedelta(minutes=11)
+    assert 88 <= len(envios) <= 91
     print(len(envios), min(vaos), max(vaos))
 
 
