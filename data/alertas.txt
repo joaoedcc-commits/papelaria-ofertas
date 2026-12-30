@@ -1,2 +1,3 @@
 2026-12-30T11:05:45 | x1 desde 2026-12-30T11:05:45 | busca falhou em 3 consulta(s): caderno escolar p1: error [10000]: System Error
 2026-12-30T13:57:26 | x1 desde 2026-12-30T13:57:26 | envio sem resposta no WhatsApp (cadernos): pode nao estar saindo
+2026-12-30T14:42:55 | x1 desde 2026-12-30T14:42:55 | envio sem resposta no WhatsApp (mochila_menino): pode nao estar saindo
