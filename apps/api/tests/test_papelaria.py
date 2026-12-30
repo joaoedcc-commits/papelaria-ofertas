@@ -150,7 +150,8 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
     r = _rodizio()
     assert set(r.REGRAS) == set(r.NICHOS) == set(r.ORDEM)
     seq = r._sequencia(r._pesos())
-    assert all(seq.count(n) == 4 for n in r.PRIORIDADE)
+    assert all(seq.count(n) == r.RODADAS.get(n, 4) for n in r.PRIORIDADE)
+    assert seq.count("caderno_materias") == 2 * seq.count("cadernos")
     assert sum(n in r.PRIORIDADE for n in seq) / len(seq) >= 0.66
     # nunca duas nao prioritarias seguidas, nem na emenda da volta
     volta = seq + seq[:1]
@@ -162,6 +163,11 @@ def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
 @pytest.mark.parametrize("nicho,nome,passa", [
     ("cadernos", "Kit 5 Cadernos Escolares Brochura", True),
     ("cadernos", "Estojo Escolar Grande", False),
+    ("cadernos", "Caderno Sketchbook para Desenho 21x14", False),
+    ("caderno_materias", "Caderno 10 Matérias Jandaia Stella 160 Folhas Capa Dura Grande Feminino Estampas Sortidas", True),
+    ("caderno_materias", "Caderno 20 Matérias Universitário Capa Dura Com Preto Rosa Escolar Credeal", True),
+    ("caderno_materias", "Kit 2 Cadernos Universitários Capa Dura 1 Matéria Com 80 Folhas", False),
+    ("caderno_materias", "Caderno Brochura 48 folhas Capa Dura Escolar Infantil", False),
     ("kit_canetas", "Kit 10 Canetas Gel Coloridas", True),
     ("kit_canetas", "Caneta Esferográfica Azul Caixa 50 Unidades", True),
     ("kit_canetas", "Caneta Gel Preta 0.5", False),

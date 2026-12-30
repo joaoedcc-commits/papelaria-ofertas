@@ -10,10 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 NICHOS = {
+    "caderno_materias": [
+        "caderno 10 matérias capa dura", "caderno universitário 10 matérias", "caderno 10 matérias feminino",
+        "caderno 10 matérias jandaia", "caderno 10 matérias tilibra", "caderno 12 matérias capa dura",
+        "caderno 15 matérias capa dura", "caderno 20 matérias capa dura",
+    ],
     "cadernos": [
-        "caderno escolar", "caderno universitário", "kit caderno escolar",
-        "caderno brochura", "caderno espiral infantil", "caderno de desenho",
-        "caderno caligrafia",
+        "caderno escolar", "kit caderno escolar", "caderno brochura", "caderno espiral infantil",
+        "caderno de desenho", "caderno caligrafia",
     ],
     "kit_canetas": [
         "kit caneta", "kit caneta colorida", "kit caneta gel", "kit caneta esferográfica",
@@ -76,8 +80,12 @@ NICHOS = {
 # Prioridade pedida pelo dono (30/12/2026): cadernos escolares, kit de lapis de
 # escrever, kit de lapis de cor, kit de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
 # demais, 1 vez. Da 7 de cada 10 publicacoes para as prioritarias.
-PRIORIDADE = ["cadernos", "kit_canetas", "mochila_menina", "kit_lapis_cor", "mochila_menino", "kit_lapis"]
+PRIORIDADE = ["caderno_materias", "kit_canetas", "mochila_menina", "kit_lapis_cor", "mochila_menino", "kit_lapis",
+              "cadernos"]
 RODADAS_PRIORIDADE = 4
+# O dono pediu mais cadernos de 10 materias capa dura (modelo Jandaia Stella): eles
+# saem 4 vezes por volta e os demais cadernos, 2.
+RODADAS = {"cadernos": 2}
 
 OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "estojo",
           "agenda", "regua", "cola_tesoura", "kit_escolar"]
@@ -101,7 +109,9 @@ AJUSTES_MOCHILA = {"preco_minimo": 150, "preco_maximo": 500, "priorizar_menor_pr
 DE_MENINO = MENINO + ["homem aranha", "homem-aranha", "spider", "dinossauro", "hot wheels", "carros", "sonic", "hulk"]
 DE_MENINA = MENINA + ["princesa", "barbie", "frozen", "unicórnio", "sereia", "bailarina", "minnie"]
 REGRAS = {
-    "cadernos": {"produto": ["caderno"]},
+    "caderno_materias": {"produto": ["caderno"], "todos": [["matéria", "universitário"], ["capa dura"]],
+                         "nao": ["1 matéria", "moleskine", "sketchbook", "caligrafia", "refil"]},
+    "cadernos": {"produto": ["caderno"], "nao": ["moleskine", "sketchbook", "stencil"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True,
                     "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno"]},
     "canetas": {"produto": ["caneta"]},
@@ -147,7 +157,7 @@ def _pesos() -> dict:
         extra = {}
     bruto = {}
     for nicho in ORDEM:
-        base = RODADAS_PRIORIDADE if nicho in PRIORIDADE else 1
+        base = RODADAS.get(nicho, RODADAS_PRIORIDADE if nicho in PRIORIDADE else 1)
         try:
             mult = float(extra.get(nicho, 1))
         except (TypeError, ValueError):
