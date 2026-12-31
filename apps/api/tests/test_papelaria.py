@@ -317,3 +317,17 @@ def test_categoria_sem_produto_nao_gasta_o_horario():
     db.add(HOJE, "incerto", "09:25", {"itemId": "2", "productName": "Caderno 2"})
     db.add(HOJE, "enviado", "09:34", {"itemId": "3", "productName": "Caderno 3"})
     assert db.slots_done_today(HOJE) == {"09:17", "09:25", "09:34"}
+
+
+def test_estojo_e_etiqueta_nao_saem_como_lapis_ou_caderno():
+    from modules.pipeline.pipeline import da_categoria
+    from rodizio import REGRAS
+    for nicho, nome in [
+        ("kit_lapis", "KIT 10/20/30 Estojo Multiuso Bolsinha Nylon Papelaria Colorido Porta Lápis"),
+        ("lapiseira", "Estojo Escolar Lamimi Rosa com 3 Bolsos Porta Lápis Lapiseiras Menina"),
+        ("cadernos", "Kit 150 Etiquetas Personalizadas para Lápis Escolar e Cadernos"),
+        ("lapis", "Giz De Cera Plástico Triangular Lápis 6/12/24/36 Cores"),
+    ]:
+        assert not da_categoria(nome, REGRAS[nicho]), nome
+    assert da_categoria("Kit 5 Lápis Grafite Faber-Castell Grip", REGRAS["kit_lapis"])
+    assert da_categoria("Kit Lapiseira 0.7 com Grafite", REGRAS["lapiseira"])

@@ -122,6 +122,9 @@ UMA_MATERIA = [["1 matéria", "1 mat", "uma matéria"]]
 FORA_CADERNO_1 = ["música", "inteligente", "disco", "moleskine", "sketchbook", "caligrafia", "caneta"]
 CADERNO_FEM = MENINA + ["stella", "stela", "loop", "conto de fada", "barbie", "hello kitty", "hug me"]
 CADERNO_MASC = MENINO + ["flow", "futebol", "homem aranha", "homem-aranha", "sonic", "carros"]
+# Aparecem na busca de lapis e caderno, mas sao outro produto.
+NAO_E_LAPIS = ["bolsinha", "porta lápis", "porta-lápis", "etiqueta", "etiquetas"]
+
 REGRAS = {
     "caderno_materias": {"produto": ["caderno"], "todos": [["matéria", "universitário"], ["capa dura"]],
                          "nao": ["1 matéria", "moleskine", "sketchbook", "caligrafia", "refil"]},
@@ -129,19 +132,20 @@ REGRAS = {
                            "nunca": FORA_CADERNO_1, "preferir": CADERNO_FEM, "ajustes": {"vendas_minimas": 20}},
     "caderno_1_masculino": {"produto": ["caderno"], "todos": UMA_MATERIA, "nao": CADERNO_FEM, "salvo": CADERNO_MASC,
                             "nunca": FORA_CADERNO_1, "preferir": CADERNO_MASC, "ajustes": {"vendas_minimas": 20}},
-    "cadernos": {"produto": ["caderno"], "nao": ["moleskine", "sketchbook", "stencil"]},
+    "cadernos": {"produto": ["caderno"], "nao": ["moleskine", "sketchbook", "stencil", "etiqueta", "etiquetas"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True,
                     "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno"]},
     "canetas": {"produto": ["caneta"]},
     "kit_lapis_cor": {"produto": ["lápis de cor", "lápis cor"], "kit": True},
-    "kit_lapis": {"produto": ["lápis"], "kit": True, "nao": ["lápis de cor", "lápis cor"]},
-    "lapis": {"produto": ["lápis"]},
+    "kit_lapis": {"produto": ["lápis"], "kit": True,
+                  "nao": ["lápis de cor", "lápis cor"] + NAO_E_LAPIS},
+    "lapis": {"produto": ["lápis"], "nao": ["giz de cera"] + NAO_E_LAPIS},
     "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
                        "nao": DE_MENINO, "salvo": DE_MENINA, "ajustes": AJUSTES_MOCHILA},
     "mochila_menino": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
                        "nao": DE_MENINA, "salvo": DE_MENINO, "ajustes": AJUSTES_MOCHILA},
     "canetinhas": {"produto": ["canetinha", "marca texto", "marca-texto", "marcador", "caneta", "giz de cera"]},
-    "lapiseira": {"produto": ["lapiseira", "grafite"]},
+    "lapiseira": {"produto": ["lapiseira", "grafite"], "nao": NAO_E_LAPIS},
     "borracha_apontador": {"produto": ["borracha", "apontador"]},
     "estojo": {"produto": ["estojo"]},
     "agenda": {"produto": ["agenda", "planner"]},
