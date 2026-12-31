@@ -10,3 +10,4 @@
 2026-12-30T20:00:47 | x1 desde 2026-12-30T20:00:47 | busca falhou em 4 consulta(s): estojo escolar p1: error [10000]: System Error
 2026-12-30T20:19:10 | x1 desde 2026-12-30T20:19:10 | envio sem resposta no WhatsApp (kit_lapis_cor): pode nao estar saindo
 2026-12-30T20:53:34 | x1 desde 2026-12-30T20:53:34 | envio sem resposta no WhatsApp (caderno_1_feminino): pode nao estar saindo
+2026-12-30T21:02:47 | x1 desde 2026-12-30T21:02:47 | envio sem resposta no WhatsApp (caderno_1_masculino): pode nao estar saindo
