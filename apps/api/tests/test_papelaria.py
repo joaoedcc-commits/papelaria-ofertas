@@ -272,3 +272,34 @@ def test_envio_incerto_tambem_conta_no_intervalo():
     db = Store(":memory:")
     db.add(HOJE, "incerto", "09:00", {"itemId": "1", "productName": "Caderno"})
     assert db.last_sent_at() == HOJE
+
+
+def test_so_sai_com_comissao_acima_de_dez_por_cento(tmp_path, monkeypatch):
+    from modules.db.store import Store
+    from modules.pipeline.pipeline import run_cycle
+    ritmo = json.loads((API.parents[1] / "data" / "ritmo.json").read_text(encoding="utf-8"))
+    r = _rodizio()
+    monkeypatch.setattr(r, "ROOT", tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "ritmo.json").write_text(json.dumps(ritmo), encoding="utf-8")
+    (tmp_path / "settings.json").write_text(json.dumps({**CFG, "modo": "automatico"}), encoding="utf-8")
+    r.main()
+    cfg = json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
+    cfg.update({"usar_link_curto": False, "cache_busca_minutos": 0, "regra_da_categoria": None})
+
+    def ciclo(itens, agora=None):
+        class Shopee:
+            def search_page(self, kw, page=1, limit=50, sort_type=2): return itens, False
+            def get_product(self, iid): return next(p for p in (agora or itens) if p["itemId"] == str(iid))
+        return run_cycle(cfg, Shopee(), lambda s, u: "Olha esse caderno!", None, Store(":memory:"), HOJE, False)
+
+    def prod(i, taxa, preco):
+        return dict(itemId=i, productName=f"Caderno Escolar {i}", imageUrl="http://i/x.jpg", price=preco,
+                    offerLink=f"https://s.shopee.com.br/{i}", ratingStar="4.9", commissionRate=taxa,
+                    commission="2", sales=900, priceDiscountRate=10)
+
+    assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12"), prod("3", "0.11", "30")])["product"]["itemId"] == "3"
+    assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12")])["status"] == "sem_produto"
+    # a comissao caiu entre a busca e o envio
+    assert ciclo([prod("3", "0.11", "30")], [prod("3", "0.05", "30")])["status"] == "sem_produto"
+    assert all("comissao_minima" not in (x.get("ajustes") or {}) for x in r.REGRAS.values())

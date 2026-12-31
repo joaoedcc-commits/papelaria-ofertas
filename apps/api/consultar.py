@@ -26,7 +26,8 @@ def nicho(c, nome):
     from modules.scoring.scorer import rank
     from modules.settings import load_settings
     regra = rodizio.REGRAS[nome]
-    cfg = {**load_settings(), **(regra.get("ajustes") or {})}
+    ritmo = json.loads((rodizio.ROOT / "data" / "ritmo.json").read_text(encoding="utf-8"))
+    cfg = {**load_settings(), **ritmo, **(regra.get("ajustes") or {})}
     vistos, falhas = {}, 0
     for kw in rodizio.NICHOS[nome]:
         for pagina in (1, 2, 3):

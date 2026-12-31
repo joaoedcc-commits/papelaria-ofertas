@@ -290,6 +290,9 @@ def main():
     for chave in ("mensagens_por_hora", "intervalo_minimo_minutos", "tolerancia_minutos", "variacao_minutos"):
         if chave in ritmo:
             cfg[chave] = int(ritmo[chave])
+    # Comissao acima de 10%, pedida pelo dono em 31/12/2026 (0.101 = maior que 10%).
+    if "comissao_minima" in ritmo:
+        cfg["comissao_minima"] = float(ritmo["comissao_minima"])
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
 
     estado.parent.mkdir(parents=True, exist_ok=True)

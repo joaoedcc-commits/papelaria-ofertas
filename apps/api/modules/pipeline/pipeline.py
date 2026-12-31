@@ -290,6 +290,9 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
         if old <= 0 or abs(new - old) / old > float(cfg["tolerancia_mudanca_preco"]):
             log.info("Pulado (preço mudou %.2f -> %.2f): %s", old, new, p.get("productName"))
             continue
+        if float(fresh.get("commissionRate") or 0) < float(cfg["comissao_minima"]):
+            log.info("Pulado (comissao caiu para %s): %s", fresh.get("commissionRate"), p.get("productName"))
+            continue
         fresh["score"] = p["score"]
 
         link = fresh["offerLink"]
