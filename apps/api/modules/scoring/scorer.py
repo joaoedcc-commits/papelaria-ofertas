@@ -19,6 +19,7 @@ class Filters:
     min_sales: int = 50
     min_price: float = 0.0
     max_price: float = 1e9
+    min_commission_brl: float = 0.0     # quanto cada venda rende, em reais
 
 
 def _f(x, default=0.0):
@@ -26,6 +27,10 @@ def _f(x, default=0.0):
         return float(x)
     except (TypeError, ValueError):
         return default
+
+
+def commission_brl(p: dict) -> float:
+    return _f(p.get("commission")) or _f(p.get("price")) * _f(p.get("commissionRate"))
 
 
 def is_eligible(p: dict, f: Filters) -> tuple[bool, str]:
@@ -38,6 +43,8 @@ def is_eligible(p: dict, f: Filters) -> tuple[bool, str]:
         return False, "preço fora da faixa ou inválido"
     if _f(p.get("commissionRate")) < f.min_commission_rate:
         return False, "comissão abaixo do mínimo"
+    if commission_brl(p) < f.min_commission_brl:
+        return False, "comissão em reais abaixo do mínimo"
     if _f(p.get("ratingStar")) < f.min_rating:
         return False, "avaliação baixa"
     if _f(p.get("sales")) < f.min_sales:

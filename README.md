@@ -17,7 +17,7 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
   - `exige_junto`: termos ambíguos só valem com complemento (mochila precisa ser escolar, infantil...).
   - Agenda e planner de ano vencido são barrados sozinhos.
 - **Ritmo:** até 7 mensagens por hora, com uns 8 minutos entre um produto e outro, das 9h às 22h. Ajuste em `data/ritmo.json`.
-- **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão acima de 10% (`comissao_minima` em `data/ritmo.json`).
+- **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão acima de 10% e de pelo menos R$ 3 por venda (`comissao_minima` e `comissao_minima_reais` em `data/ritmo.json`).
 - **Menor preço primeiro** (`priorizar_menor_preco`): em cada categoria sai o produto mais barato entre os aprovados.
   Nota, vendas, desconto e comissão só decidem entre produtos da mesma faixa de R$ 5.
 - **Mochilas** têm regra própria (`KIT_MOCHILA` e `AJUSTES_MOCHILA` em `rodizio.py`): kit com rodinhas, lancheira e estojo,

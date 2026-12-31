@@ -291,8 +291,11 @@ def main():
         if chave in ritmo:
             cfg[chave] = int(ritmo[chave])
     # Comissao acima de 10%, pedida pelo dono em 31/12/2026 (0.101 = maior que 10%).
-    if "comissao_minima" in ritmo:
-        cfg["comissao_minima"] = float(ritmo["comissao_minima"])
+    # E pelo menos R$ 3 de comissao por venda: a porcentagem sozinha deixava passar
+    # item de R$ 11 que rende R$ 1,20.
+    for chave in ("comissao_minima", "comissao_minima_reais"):
+        if chave in ritmo:
+            cfg[chave] = float(ritmo[chave])
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
 
     estado.parent.mkdir(parents=True, exist_ok=True)

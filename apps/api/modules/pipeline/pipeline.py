@@ -7,7 +7,7 @@ from pathlib import Path
 
 from modules.copywriter.writer import write_message
 from modules.db.store import normalizar_nome
-from modules.scoring.scorer import Filters, rank
+from modules.scoring.scorer import Filters, commission_brl, rank
 from modules.shopee import cache
 from modules.whatsapp.imagem import baixar
 
@@ -18,7 +18,8 @@ RAIZ = Path(__file__).resolve().parents[4]
 def _filters(cfg) -> Filters:
     return Filters(min_commission_rate=cfg["comissao_minima"], min_rating=cfg["nota_minima"],
                    min_sales=cfg["vendas_minimas"], min_price=cfg["preco_minimo"],
-                   max_price=cfg["preco_maximo"])
+                   max_price=cfg["preco_maximo"],
+                   min_commission_brl=float(cfg.get("comissao_minima_reais") or 0))
 
 
 def _alerta(texto: str) -> None:
@@ -290,7 +291,8 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
         if old <= 0 or abs(new - old) / old > float(cfg["tolerancia_mudanca_preco"]):
             log.info("Pulado (preço mudou %.2f -> %.2f): %s", old, new, p.get("productName"))
             continue
-        if float(fresh.get("commissionRate") or 0) < float(cfg["comissao_minima"]):
+        if (float(fresh.get("commissionRate") or 0) < float(cfg["comissao_minima"])
+                or commission_brl(fresh) < float(cfg.get("comissao_minima_reais") or 0)):
             log.info("Pulado (comissao caiu para %s): %s", fresh.get("commissionRate"), p.get("productName"))
             continue
         fresh["score"] = p["score"]

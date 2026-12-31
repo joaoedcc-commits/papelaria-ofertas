@@ -296,8 +296,10 @@ def test_so_sai_com_comissao_acima_de_dez_por_cento(tmp_path, monkeypatch):
     def prod(i, taxa, preco):
         return dict(itemId=i, productName=f"Caderno Escolar {i}", imageUrl="http://i/x.jpg", price=preco,
                     offerLink=f"https://s.shopee.com.br/{i}", ratingStar="4.9", commissionRate=taxa,
-                    commission="2", sales=900, priceDiscountRate=10)
+                    commission=str(float(preco) * float(taxa)), sales=900, priceDiscountRate=10)
 
+    # 15% de R$ 12 rende R$ 1,80: fica de fora mesmo com a porcentagem alta
+    assert ciclo([prod("1", "0.15", "12"), prod("2", "0.15", "20")])["product"]["itemId"] == "2"
     assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12"), prod("3", "0.11", "30")])["product"]["itemId"] == "3"
     assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12")])["status"] == "sem_produto"
     # a comissao caiu entre a busca e o envio
