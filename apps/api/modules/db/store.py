@@ -109,8 +109,12 @@ class Store:
 
     def slots_done_today(self, now) -> set:
         d = now.date().isoformat()
+        # Categoria sem produto (ou busca que falhou) nao gasta o horario: o proximo
+        # ciclo, um minuto depois, tenta a categoria seguinte. Falha de envio
+        # conta, para nunca repetir uma mensagem.
         rows = self.db.execute("SELECT DISTINCT slot FROM posts WHERE slot IS NOT NULL "
-                               "AND substr(created_at,1,10)=?", (d,)).fetchall()
+                               "AND substr(created_at,1,10)=? AND status<>'sem_produto' "
+                               "AND NOT (status='erro' AND COALESCE(error,'') LIKE 'busca falhou%')", (d,)).fetchall()
         return {r[0] for r in rows}
 
     def last_sent_at(self):

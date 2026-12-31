@@ -303,3 +303,15 @@ def test_so_sai_com_comissao_acima_de_dez_por_cento(tmp_path, monkeypatch):
     # a comissao caiu entre a busca e o envio
     assert ciclo([prod("3", "0.11", "30")], [prod("3", "0.05", "30")])["status"] == "sem_produto"
     assert all("comissao_minima" not in (x.get("ajustes") or {}) for x in r.REGRAS.values())
+
+
+def test_categoria_sem_produto_nao_gasta_o_horario():
+    from modules.db.store import Store
+    db = Store(":memory:")
+    db.add(HOJE, "sem_produto", "09:00", error="nenhum produto")
+    db.add(HOJE, "erro", "09:08", error="busca falhou")
+    assert db.slots_done_today(HOJE) == set()
+    db.add(HOJE, "erro", "09:17", {"itemId": "1", "productName": "Caderno"}, error="envio falhou")
+    db.add(HOJE, "incerto", "09:25", {"itemId": "2", "productName": "Caderno 2"})
+    db.add(HOJE, "enviado", "09:34", {"itemId": "3", "productName": "Caderno 3"})
+    assert db.slots_done_today(HOJE) == {"09:17", "09:25", "09:34"}
