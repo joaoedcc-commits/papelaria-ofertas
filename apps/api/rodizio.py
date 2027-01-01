@@ -11,6 +11,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 NICHOS = {
+    "papelaria_fofa": [
+        "kit papelaria kawaii", "kit papelaria fofa", "kit papelaria surpresa", "papelaria kawaii", "papelaria fofa",
+        "caixa surpresa papelaria", "kit papelaria criativa", "kit papelaria capivara",
+    ],
+    "estojo_box": [
+        "estojo box", "estojo grande capacidade", "estojo box 100 pens", "estojo escolar grande capacidade zíper",
+        "estojo kawaii grande capacidade", "estojo duplo grande capacidade", "estojo organizador canetas grande",
+    ],
+    "canetas_dupla": [
+        "canetas ponta dupla", "marcador ponta dupla 48 cores", "marcadores dual brush kit", "canetas dual brush 24 cores",
+        "marcador artístico ponta dupla 36 cores", "canetinha ponta dupla pincel", "marcadores coloridos 60 cores",
+    ],
     "caderno_materias": [
         "caderno 10 matérias capa dura", "caderno universitário 10 matérias", "caderno 10 matérias feminino",
         "caderno 10 matérias jandaia", "caderno 10 matérias tilibra", "caderno 12 matérias capa dura",
@@ -133,12 +145,14 @@ NICHOS = {
 # (eram 1 em cada 4 publicacoes, agora uns 1 em cada 10) e dar mais espaco a lapis de
 # cor, lapis de escrever, borracha e regua, seguindo a lista de material do
 # Fundamental 1 e 2. Kits de caneta e mochilas continuam como estavam.
-PRIORIDADE = ["kit_lapis_cor", "mochila_menina", "kit_lapis", "kit_canetas", "mochila_menino", "borracha", "regua",
+PRIORIDADE = ["papelaria_fofa", "estojo_box", "canetas_dupla", "kit_lapis_cor", "mochila_menina", "kit_lapis", "kit_canetas", "mochila_menino", "borracha", "regua",
               "lapis", "caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
 CADERNOS = ["caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
 RODADAS_PRIORIDADE = 4
 # Rodadas por volta de quem foge do padrao (4 nas prioritarias, 1 nas demais).
-RODADAS = {"borracha": 3, "regua": 3, "lapis": 3,
+RODADAS = {# 01/01/2027: "umas coisinhas mais diferentes", com mais relevancia que as outras
+           "papelaria_fofa": 5, "estojo_box": 5, "canetas_dupla": 5,
+           "borracha": 3, "regua": 3, "lapis": 3,
            "caderno_materias": 2, "cadernos": 2, "caderno_1_feminino": 1, "caderno_1_masculino": 1,
            # "produtos extras que vendem muito"
            "marca_texto": 2, "post_it": 2, "estojo": 2, "canetas": 2}
@@ -150,7 +164,8 @@ OUTROS = ["marca_texto", "post_it", "estojo", "canetas", "fichario", "apontador"
 # Filtro de nomes que vale junto com o do settings.json. Fica aqui porque o
 # settings.json e regravado pelo robo ligado: um commit nele da conflito.
 ESCOLA = ["escolar", "escola", "infantil", "criança", "papelaria", "estudante"]
-DEVE_EXTRA = ["papel sulfite", "sulfite", "papel a4", "papel colorido", "papel cartão", "color set", "papel criativo",
+DEVE_EXTRA = ["papelaria kawaii", "papelaria fofa", "papelaria criativa", "papelaria surpresa", "kit de papelaria",
+              "papel sulfite", "sulfite", "papel a4", "papel colorido", "papel cartão", "color set", "papel criativo",
               "pasta", "post it", "post-it", "bloco adesivo", "blocos adesivos", "bloco de notas", "notas adesivas",
               "nota adesiva", "marcador de página", "calculadora", "pincel", "pincéis", "gizão", "caderno argolado"]
 PROIBIDOS_EXTRA = ["autoclave", "esterilização", "controle de vendas", "térmica para impressora", "etiquetadora",
@@ -203,7 +218,23 @@ NAO_E_LAPIS = ["bolsinha", "porta lápis", "porta-lápis", "etiqueta", "etiqueta
 # Produto escolar barato so rende R$ 3 em kit ou pacote, que vende menos unidades.
 POUCAS_VENDAS = {"vendas_minimas": 20}
 
+# Modelos que o dono mandou em 01/01/2027. Dois dos tres rendem R$ 1,87 e R$ 2,60 por
+# venda: nestas categorias o minimo em reais e menor, senao os proprios exemplos cairiam.
+#   itens: anuncios do dono, consultados pelo ID e com preferencia sobre os demais
+DIFERENTES = {"vendas_minimas": 20, "comissao_minima_reais": 1.5}
+
 REGRAS = {
+    "papelaria_fofa": {"produto": ["papelaria", "kawaii", "kit escolar"], "kit": True, "itens": ["58051734934"],
+                       "tambem": ["kawaii", "fofo", "fofa", "fofos", "fofas", "surpresa", "criativa", "criativo",
+                                  "capivara", "stitch"],
+                       "nao": ["mochila", "etiqueta", "caderno inteligente"], "ajustes": DIFERENTES},
+    "estojo_box": {"produto": ["estojo"], "itens": ["18099270195"],
+                   "tambem": ["box", "grande capacidade", "100 pens", "duplo", "grande"],
+                   "nao": ["mochila", "lápis de cor", "canetinha", "giz de cera", "lancheira"], "ajustes": DIFERENTES},
+    "canetas_dupla": {"produto": ["caneta", "canetinha", "marcador", "marcadores"], "itens": ["58206255931"],
+                      "tambem": ["ponta dupla", "pontas duplas", "dupla ponta", "dual brush", "duas pontas", "dual tip",
+                                 "2 pontas"],
+                      "nao": ["caderno", "tecido", "quadro branco", "etiqueta"], "ajustes": DIFERENTES},
     "caderno_materias": {"produto": ["caderno"], "todos": [["matéria", "universitário"], ["capa dura"]],
                          "nao": ["1 matéria", "moleskine", "sketchbook", "caligrafia", "refil"]},
     "caderno_1_feminino": {"produto": ["caderno"], "todos": UMA_MATERIA, "nao": CADERNO_MASC, "salvo": CADERNO_FEM,
@@ -437,7 +468,7 @@ def main():
     for chave in ("mensagens_por_hora", "intervalo_minimo_minutos", "tolerancia_minutos", "variacao_minutos"):
         if chave in ritmo:
             cfg[chave] = int(ritmo[chave])
-    # Comissao acima de 10%, pedida pelo dono em 31/12/2026 (0.101 = maior que 10%).
+    # Comissao de 10% ou mais (o dono pediu "acima de 10%" em 31/12/2026 e "10% ou mais" em 01/01/2027).
     # E pelo menos R$ 3 de comissao por venda: a porcentagem sozinha deixava passar
     # item de R$ 11 que rende R$ 1,20.
     for chave in ("comissao_minima", "comissao_minima_reais"):

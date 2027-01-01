@@ -149,8 +149,25 @@ def _mais_baratos_primeiro(aprovados) -> list:
     return sorted(aprovados, key=lambda p: (int(float(p["price"]) // 5), -p["score"]))
 
 
+def itens_fixos(shopee, regra) -> list:
+    """Anuncios que o dono mandou por link: entram mesmo que a busca nao os traga."""
+    achados = []
+    for iid in (regra or {}).get("itens") or []:
+        try:
+            p = shopee.get_product(iid)
+        except Exception as e:
+            log.warning("Nao consegui consultar o item %s: %s", iid, e)
+            continue
+        if p:
+            achados.append(p)
+    return achados
+
+
 def _preferidos_primeiro(aprovados, regra) -> list:
     """Quem tem um termo de "preferir" vem antes; a ordem dentro de cada grupo nao muda."""
+    fixos = (regra or {}).get("itens") or []
+    if fixos:
+        aprovados = sorted(aprovados, key=lambda p: str(p.get("itemId")) not in fixos)
     termos = (regra or {}).get("preferir") or []
     if not termos:
         return aprovados
@@ -282,6 +299,7 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
     nicho = _nicho_atual()
     cfg = {**cfg, **((cfg.get("regra_da_categoria") or {}).get("ajustes") or {})}
     cands, falhas = collect_candidates(cfg, shopee)
+    cands = itens_fixos(shopee, cfg.get("regra_da_categoria")) + cands
     log.info("%d produtos candidatos encontrados", len(cands))
     if not cands and falhas:
         # busca quebrada (limite da API, credencial, rede) nao e "sem produto"

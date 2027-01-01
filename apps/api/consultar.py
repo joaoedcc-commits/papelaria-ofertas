@@ -23,13 +23,13 @@ def nicho(c, nome):
     from datetime import datetime
     import rodizio
     from modules.pipeline.pipeline import (POR_COMISSAO, _filters, _mais_baratos_primeiro, _preferidos_primeiro,
-                                           da_categoria, e_papelaria)
+                                           da_categoria, e_papelaria, itens_fixos)
     from modules.scoring.scorer import is_eligible, rank
     from modules.settings import load_settings
     regra = rodizio.REGRAS[nome]
     ritmo = json.loads((rodizio.ROOT / "data" / "ritmo.json").read_text(encoding="utf-8"))
     cfg = {**rodizio.completar(load_settings()), **ritmo, **(regra.get("ajustes") or {})}
-    vistos, falhas = {}, 0
+    vistos, falhas = {str(p["itemId"]): p for p in itens_fixos(c, regra)}, 0
     for kw in rodizio.NICHOS[nome]:
         for ordem in (2, POR_COMISSAO):
             for pagina in (1,):
@@ -38,7 +38,7 @@ def nicho(c, nome):
                 except ShopeeError:
                     falhas += 1
                     break
-                vistos.update({p["itemId"]: p for p in nos})
+                vistos.update({str(p["itemId"]): p for p in nos})
                 if not mais:
                     break
     certos = [p for p in vistos.values() if e_papelaria(p["productName"], cfg, datetime.now())
