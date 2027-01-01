@@ -5,6 +5,7 @@ Assim os posts variam entre as categorias de papelaria (cadernos, canetas, mochi
 """
 import json
 import sqlite3
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,18 +26,24 @@ NICHOS = {
     ],
     "cadernos": [
         "caderno escolar", "kit caderno escolar", "caderno brochura", "caderno espiral infantil",
-        "caderno de desenho", "caderno caligrafia",
+        "caderno de desenho", "caderno caligrafia", "kit caderno brochura 96 folhas", "kit caderno de desenho",
     ],
     "kit_canetas": [
         "kit caneta", "kit caneta colorida", "kit caneta gel", "kit caneta esferográfica",
         "kit caneta fofa", "caneta caixa 50 unidades",
     ],
     "canetas": [
-        "caneta esferográfica", "caneta gel", "caneta apagável", "caneta fofa",
+        "caneta esferográfica", "caneta gel", "caneta apagável", "caneta fofa", "caneta azul preta vermelha",
+        "caneta colorida", "caneta caixa 50 azul",
     ],
     "canetinhas": [
-        "canetinha hidrográfica", "marca texto", "kit marca texto pastel",
-        "caneta ponta pincel", "giz de cera",
+        "canetinha hidrográfica", "canetinha 24 cores", "canetinha lavável", "caneta ponta pincel", "caneta dual brush",
+    ],
+    "marca_texto": [
+        "marca texto pastel", "kit marca texto pastel", "marca texto", "marca texto 12 cores", "marca texto stabilo",
+    ],
+    "giz_cera": [
+        "giz de cera", "giz de cera 24 cores", "giz de cera triangular", "gizão de cera", "giz de cera kit",
     ],
     "kit_lapis_cor": [
         "lápis de cor 24 cores", "lápis de cor 12 cores", "lápis de cor 36 cores", "kit lápis de cor",
@@ -44,21 +51,27 @@ NICHOS = {
     ],
     "kit_lapis": [
         "kit lápis de escrever", "kit lápis preto", "kit lápis escolar", "kit lápis grafite hb",
-        "lápis preto caixa 12 unidades",
+        "lápis preto caixa 12 unidades", "lápis preto caixa 72 unidades", "lápis preto hb caixa 144",
+        "lápis faber castell preto kit",
     ],
     "lapis": [
-        "lápis de escrever", "lápis grafite hb", "lápis tabuada", "lápis triangular",
+        "lápis de escrever", "lápis grafite hb", "lápis tabuada", "lápis triangular", "lápis preto hb",
+        "lápis preto com borracha",
     ],
     "lapiseira": [
         "lapiseira", "lapiseira 0.7", "kit lapiseira grafite", "grafite 0.7",
     ],
-    "borracha_apontador": [
-        "borracha escolar", "kit borracha", "apontador", "apontador com depósito",
-        "apontador elétrico",
+    "borracha": [
+        "borracha escolar", "kit borracha", "borracha branca escolar", "borracha caixa 40 unidades",
+        "borracha mercur caixa", "borracha faber castell", "borracha kawaii kit",
+    ],
+    "apontador": [
+        "apontador", "apontador com depósito", "apontador elétrico", "kit apontador", "apontador caixa unidades",
+        "apontador faber castell",
     ],
     "estojo": [
         "estojo escolar", "estojo escolar infantil", "estojo grande lápis",
-        "estojo box 100 pens",
+        "estojo box 100 pens", "estojo escolar 3 divisórias", "estojo escolar kawaii", "estojo escolar 3d",
     ],
     "mochila_menina": [
         "kit mochila escolar rodinhas feminina 3 peças", "kit mochila rodinhas infantil menina lancheira estojo",
@@ -74,30 +87,91 @@ NICHOS = {
         "agenda escolar", "agenda 2027", "planner estudante", "agenda infantil",
     ],
     "regua": [
-        "régua escolar", "kit régua geométrica", "régua 30cm", "compasso escolar",
+        "régua escolar", "régua 30cm", "kit régua 30cm", "régua 30 cm pacote", "régua 30cm acrílico", "régua flexível 30cm",
+        "kit régua geométrica",
     ],
-    "cola_tesoura": [
-        "tesoura escolar", "cola bastão", "cola branca escolar", "massinha de modelar",
-        "tinta guache",
+    "geometria": [
+        "compasso escolar", "esquadro", "transferidor", "kit geométrico escolar", "kit régua geométrica",
+        "kit compasso",
+    ],
+    "cola": [
+        "cola bastão", "cola branca escolar", "cola bastão caixa", "kit cola bastão", "cola branca 1kg escolar",
+        "cola colorida glitter escolar",
+    ],
+    "tesoura": [
+        "tesoura escolar", "tesoura sem ponta", "kit tesoura escolar", "tesoura escolar caixa", "tesoura de picotar escolar",
+    ],
+    "massa_modelar": [
+        "massinha de modelar", "massa de modelar 12 cores", "kit massinha de modelar", "massa de modelar acrilex",
+    ],
+    "tinta_pincel": [
+        "tinta guache", "kit pincel escolar", "pincel escolar", "tinta guache 12 cores", "kit pintura infantil guache",
+    ],
+    "papel": [
+        "papel sulfite a4", "papel sulfite colorido", "papel a4 500 folhas", "papel color set", "papel colorido escolar",
+        "papel cartão colorido", "kit papel criativo",
+    ],
+    "pasta": [
+        "pasta com elástico", "pasta organizadora escolar", "pasta sanfonada", "pasta catálogo", "pasta aba elástico kit",
+        "pasta escolar a4",
+    ],
+    "post_it": [
+        "post it", "post-it", "bloco adesivo", "notas adesivas", "kit notas adesivas", "marcador de página adesivo",
+    ],
+    "fichario": [
+        "fichário", "fichário escolar", "fichário universitário", "fichário a5", "caderno argolado",
+    ],
+    "calculadora": [
+        "calculadora simples", "calculadora escolar", "calculadora de mesa", "calculadora 12 dígitos", "calculadora básica",
     ],
     "kit_escolar": [
         "kit material escolar", "kit escolar completo", "kit papelaria",
     ],
 }
 
-# Prioridade pedida pelo dono (30/12/2026): cadernos escolares, kit de lapis de
-# escrever, kit de lapis de cor, kit de canetas e mochila infantil de menina e de menino saem 4 vezes por volta; as
-# demais, 1 vez. Da 7 de cada 10 publicacoes para as prioritarias.
-PRIORIDADE = ["caderno_materias", "kit_canetas", "mochila_menina", "kit_lapis_cor", "mochila_menino", "kit_lapis",
-              "caderno_1_feminino", "caderno_1_masculino", "cadernos"]
+# Prioridade pedida pelo dono. Em 01/01/2027 ele pediu para maneirar nos cadernos
+# (eram 1 em cada 4 publicacoes, agora uns 1 em cada 10) e dar mais espaco a lapis de
+# cor, lapis de escrever, borracha e regua, seguindo a lista de material do
+# Fundamental 1 e 2. Kits de caneta e mochilas continuam como estavam.
+PRIORIDADE = ["kit_lapis_cor", "mochila_menina", "kit_lapis", "kit_canetas", "mochila_menino", "borracha", "regua",
+              "lapis", "caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
+CADERNOS = ["caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
 RODADAS_PRIORIDADE = 4
-# O dono pediu mais cadernos de 10 materias capa dura (modelo Jandaia Stella): eles
-# saem 4 vezes por volta e os demais cadernos, 2.
-# Os de 1 materia (modelo kit Loop feminino, "so que masculino tambem") somam 4: 2 e 2.
-RODADAS = {"cadernos": 2, "caderno_1_feminino": 2, "caderno_1_masculino": 2}
+# Rodadas por volta de quem foge do padrao (4 nas prioritarias, 1 nas demais).
+RODADAS = {"borracha": 3, "regua": 3, "lapis": 3,
+           "caderno_materias": 2, "cadernos": 2, "caderno_1_feminino": 1, "caderno_1_masculino": 1,
+           # "produtos extras que vendem muito"
+           "marca_texto": 2, "post_it": 2, "estojo": 2, "canetas": 2}
 
-OUTROS = ["canetas", "lapis", "canetinhas", "lapiseira", "borracha_apontador", "estojo",
-          "agenda", "regua", "cola_tesoura", "kit_escolar"]
+OUTROS = ["marca_texto", "post_it", "estojo", "canetas", "fichario", "apontador", "canetinhas", "giz_cera", "cola",
+          "tesoura", "massa_modelar", "tinta_pincel", "geometria", "papel", "pasta", "calculadora", "lapiseira",
+          "agenda", "kit_escolar"]
+
+# Filtro de nomes que vale junto com o do settings.json. Fica aqui porque o
+# settings.json e regravado pelo robo ligado: um commit nele da conflito.
+ESCOLA = ["escolar", "escola", "infantil", "criança", "papelaria", "estudante"]
+DEVE_EXTRA = ["papel sulfite", "sulfite", "papel a4", "papel colorido", "papel cartão", "color set", "papel criativo",
+              "pasta", "post it", "post-it", "bloco adesivo", "blocos adesivos", "bloco de notas", "notas adesivas",
+              "nota adesiva", "marcador de página", "calculadora", "pincel", "pincéis", "gizão", "caderno argolado"]
+PROIBIDOS_EXTRA = ["autoclave", "esterilização", "controle de vendas", "térmica para impressora", "etiquetadora",
+                   "bisturi", "pokemon", "pokémon", "tcg", "mega hair", "mega-hair", "queratina", "casamento", "daminha",
+                   "supermercado", "cortiça", "cirúrgica", "estética", "gestante", "gestantes", "sua logo", "blocagem", "para vendas", "confeitaria", "churrasco", "fotográfico", "sublimação", "sublimático"]
+JUNTO_EXTRA = {
+    "pasta": ESCOLA + ["elástico", "organizadora", "sanfonada", "catálogo", "a4", "documentos", "polionda"],
+    "pincel": ESCOLA + ["pintura", "guache", "artesanato", "aquarela", "desenho"],
+    "pincéis": ESCOLA + ["pintura", "guache", "artesanato", "aquarela", "desenho"],
+}
+
+
+def completar(cfg: dict) -> dict:
+    """Soma os termos da lista de material escolar aos do settings.json (sem repetir)."""
+    for chave, extra in (("nome_deve_conter", DEVE_EXTRA), ("nome_nao_pode_conter", PROIBIDOS_EXTRA)):
+        if cfg.get(chave):
+            cfg[chave] = list(dict.fromkeys(cfg[chave] + extra))
+    cfg["buscar_por_comissao"] = True
+    cfg["exige_junto"] = {**(cfg.get("exige_junto") or {}), **JUNTO_EXTRA}
+    return cfg
+
 
 # O produto precisa ser da categoria da vez. Sem isso, como o mais barato vem
 # primeiro, um estojo de R$ 10 que aparece na busca de mochila tomaria a vaga dela.
@@ -125,6 +199,9 @@ CADERNO_MASC = MENINO + ["flow", "futebol", "homem aranha", "homem-aranha", "son
 # Aparecem na busca de lapis e caderno, mas sao outro produto.
 NAO_E_LAPIS = ["bolsinha", "porta lápis", "porta-lápis", "etiqueta", "etiquetas"]
 
+# Produto escolar barato so rende R$ 3 em kit ou pacote, que vende menos unidades.
+POUCAS_VENDAS = {"vendas_minimas": 20}
+
 REGRAS = {
     "caderno_materias": {"produto": ["caderno"], "todos": [["matéria", "universitário"], ["capa dura"]],
                          "nao": ["1 matéria", "moleskine", "sketchbook", "caligrafia", "refil"]},
@@ -134,24 +211,44 @@ REGRAS = {
                             "nunca": FORA_CADERNO_1, "preferir": CADERNO_MASC, "ajustes": {"vendas_minimas": 20}},
     "cadernos": {"produto": ["caderno"], "nao": ["moleskine", "sketchbook", "stencil", "etiqueta", "etiquetas", "adesivos"]},
     "kit_canetas": {"produto": ["caneta"], "kit": True,
-                    "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno"]},
-    "canetas": {"produto": ["caneta"]},
+                    "nao": ["construção", "furos", "quadro branco", "lousa", "corretiva", "caderno", "etiqueta"]},
+    "canetas": {"produto": ["caneta"], "nao": ["caderno", "etiqueta", "tecido", "quadro branco"]},
     "kit_lapis_cor": {"produto": ["lápis de cor", "lápis cor"], "kit": True},
     "kit_lapis": {"produto": ["lápis"], "kit": True,
                   "nao": ["lápis de cor", "lápis cor"] + NAO_E_LAPIS, "ajustes": {"vendas_minimas": 20}},
-    "lapis": {"produto": ["lápis"], "nao": ["giz de cera"] + NAO_E_LAPIS},
+    "lapis": {"produto": ["lápis"], "nao": ["giz de cera", "lápis de cor", "lápis cor", "canetinha"] + NAO_E_LAPIS,
+              "ajustes": POUCAS_VENDAS},
     "mochila_menina": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
                        "nao": DE_MENINO, "salvo": DE_MENINA, "ajustes": AJUSTES_MOCHILA},
     "mochila_menino": {"produto": ["mochila"], "tambem": CRIANCA, "todos": KIT_MOCHILA,
                        "nao": DE_MENINA, "salvo": DE_MENINO, "ajustes": AJUSTES_MOCHILA},
-    "canetinhas": {"produto": ["canetinha", "marca texto", "marca-texto", "marcador", "caneta", "giz de cera"]},
+    "canetinhas": {"produto": ["canetinha", "ponta pincel", "dual brush", "brush"], "nao": ["marca texto", "marca-texto"]},
+    "marca_texto": {"produto": ["marca texto", "marca-texto", "marcador de texto"], "preferir": ["pastel", "tons pastéis"]},
+    "giz_cera": {"produto": ["giz de cera", "gizão"], "ajustes": POUCAS_VENDAS},
     "lapiseira": {"produto": ["lapiseira", "grafite"], "nao": NAO_E_LAPIS},
-    "borracha_apontador": {"produto": ["borracha", "apontador"]},
-    "estojo": {"produto": ["estojo"]},
+    "borracha": {"produto": ["borracha"], "nao": ["lápis", "lapiseira", "caneta", "carimbo", "elástico", "apontador"],
+                 "salvo": ["kit borracha", "borracha escolar", "borracha branca"], "ajustes": POUCAS_VENDAS},
+    "apontador": {"produto": ["apontador"], "nao": ["lápis jumbo", "kit lápis"], "ajustes": POUCAS_VENDAS},
+    "estojo": {"produto": ["estojo"], "nao": ["mochila", "lápis de cor", "canetinha", "giz de cera"]},
     "agenda": {"produto": ["agenda", "planner"]},
-    "regua": {"produto": ["régua", "esquadro", "transferidor", "compasso"]},
-    "cola_tesoura": {"produto": ["tesoura", "cola", "massinha", "massa de modelar", "guache"]},
-    "kit_escolar": {"produto": ["kit", "material escolar"]},
+    "regua": {"produto": ["régua"], "nao": ["patchwork", "modelagem", "quilting", "caderno", "estojo"],
+              "ajustes": POUCAS_VENDAS},
+    "geometria": {"produto": ["esquadro", "transferidor", "compasso", "geométrico", "geométrica"],
+                  "nao": ["metálico", "metálica", "carpinteiro", "pedreiro", "marceneiro"],
+                  "ajustes": POUCAS_VENDAS},
+    "cola": {"produto": ["cola"], "nao": ["tesoura", "madeira"], "ajustes": POUCAS_VENDAS},
+    "tesoura": {"produto": ["tesoura"], "ajustes": POUCAS_VENDAS},
+    "massa_modelar": {"produto": ["massinha", "massa de modelar", "massa modelar"], "ajustes": POUCAS_VENDAS},
+    "tinta_pincel": {"produto": ["guache", "pincel", "pincéis"], "nao": ["caneta", "marcador"], "ajustes": POUCAS_VENDAS},
+    "papel": {"produto": ["sulfite", "papel a4", "papel colorido", "papel cartão", "color set", "papel criativo"],
+              "nao": ["caderno", "pasta", "adesivo", "cartaz", "foto"], "ajustes": POUCAS_VENDAS},
+    "pasta": {"produto": ["pasta"], "nao": ["mochila", "notebook"], "ajustes": POUCAS_VENDAS},
+    "post_it": {"produto": ["post it", "post-it", "bloco adesivo", "blocos adesivos", "bloco de notas", "notas adesivas",
+                            "nota adesiva", "marcador de página"], "nao": ["caneta", "caderno", "chaveiro", "base de corte"], "ajustes": POUCAS_VENDAS},
+    "fichario": {"produto": ["fichário", "caderno argolado"], "nao": ["refil", "refis", "divisória", "álbum", "cartas", "fotos", "fichas"],
+                 "ajustes": POUCAS_VENDAS},
+    "calculadora": {"produto": ["calculadora"], "nao": ["científica", "financeira"], "ajustes": POUCAS_VENDAS},
+    "kit_escolar": {"produto": ["kit", "material escolar"], "nao": ["mochila", "etiqueta"]},
 }
 
 # Ordem unica (para relatorios e para saber quais nichos existem).
@@ -228,11 +325,49 @@ def _sequencia(pesos: dict) -> list:
     Numa volta unica, as categorias de peso 1 saiam todas em bloco e o grupo
     ficava uma hora sem nenhuma prioritaria.
     """
-    pri = _voltas({n: v for n, v in pesos.items() if n in PRIORIDADE})
+    # Os quatro tipos de caderno contam como um so na fila, para nao sairem juntos.
+    cad = {n: v for n, v in pesos.items() if n in CADERNOS}
+    fila = iter(_voltas(cad))
+    pri = {n: v for n, v in pesos.items() if n in PRIORIDADE and n not in CADERNOS}
+    pri = [next(fila) if n == "_caderno" else n for n in _voltas({"_caderno": sum(cad.values()), **pri})]
     out = _voltas({n: v for n, v in pesos.items() if n not in PRIORIDADE})
     marcados = [((i + 0.5) / len(pri), n) for i, n in enumerate(pri)]
     marcados += [((i + 0.5) / len(out), n) for i, n in enumerate(out)]
     return [n for _, n in sorted(marcados, key=lambda m: m[0])]
+
+
+HORAS_SEM_PRODUTO = 2
+
+
+def _vazios(arq: Path, marcar: str = "") -> set:
+    """Categorias sem produto aprovado ha menos de 2 horas: a vez delas e pulada.
+
+    Cada tentativa vazia custa uns 2 minutos; varias seguidas atrasavam a oferta
+    em mais de 10. O arquivo fica so na maquina do plantao (.gitignore).
+    """
+    try:
+        dados = json.loads(arq.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        dados = {}
+    agora = time.time()
+    if marcar:
+        dados[marcar] = agora
+    dados = {n: t for n, t in dados.items() if agora - float(t) < HORAS_SEM_PRODUTO * 3600}
+    if dados or arq.exists():
+        arq.write_text(json.dumps(dados), encoding="utf-8")
+    return set(dados)
+
+
+def _ultimo_status() -> str:
+    try:
+        db = sqlite3.connect(ROOT / "data" / "papelaria.db")
+        try:
+            linha = db.execute("SELECT status FROM posts ORDER BY id DESC LIMIT 1").fetchone()
+            return linha[0] if linha else ""
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return ""
 
 
 def _ultimo_registro() -> int:
@@ -273,6 +408,12 @@ def main():
     ultimo = _ultimo_registro()
     if ultimo != visto or pos < 0:
         pos += 1
+        vazia = anterior if visto >= 0 and ultimo != visto and _ultimo_status() == "sem_produto" else ""
+        vazios = _vazios(ROOT / "data" / "vazios.json", vazia)
+        for _ in sequencia:
+            if sequencia[pos % len(sequencia)] not in vazios:
+                break
+            pos += 1
     pos %= len(sequencia)
     proximo = sequencia[pos]
 
@@ -282,6 +423,7 @@ def main():
         # desligado: nao avanca a fila nem gera commit de historico a cada 5 minutos
         print("modo teste: rodizio parado")
         return
+    completar(cfg)
     cfg["palavras_de_busca"] = NICHOS[proximo]
     cfg["regra_da_categoria"] = REGRAS[proximo]
     # Ritmo pedido pelo dono (30/12/2026): 7 por hora, uns 8 minutos entre ofertas.

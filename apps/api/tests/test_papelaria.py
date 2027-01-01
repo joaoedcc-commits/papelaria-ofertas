@@ -146,18 +146,20 @@ def _rodizio():
     return r
 
 
-def test_prioritarias_sao_dois_tercos_e_bem_espalhadas():
+def test_rodadas_da_lista_de_material():
     r = _rodizio()
     assert set(r.REGRAS) == set(r.NICHOS) == set(r.ORDEM)
     seq = r._sequencia(r._pesos())
     assert all(seq.count(n) == r.RODADAS.get(n, 4) for n in r.PRIORIDADE)
-    assert seq.count("caderno_materias") == 2 * seq.count("cadernos")
-    assert sum(n in r.PRIORIDADE for n in seq) / len(seq) >= 0.66
-    # nunca duas nao prioritarias seguidas, nem na emenda da volta
+    # "manerar nos cadernos": no maximo 1 em cada 8, e nunca dois seguidos
+    caderno = ["caderno" in n for n in seq]
+    assert 0 < sum(caderno) / len(seq) <= 0.125
+    assert not any(a and b for a, b in zip(caderno, caderno[1:] + caderno[:1]))
+    # lapis, borracha e regua saem mais que os cadernos
+    assert all(seq.count(n) >= 3 for n in ("kit_lapis_cor", "kit_lapis", "lapis", "borracha", "regua"))
+    assert sum(n in r.PRIORIDADE for n in seq) / len(seq) >= 0.55
     volta = seq + seq[:1]
     assert not any(a not in r.PRIORIDADE and b not in r.PRIORIDADE for a, b in zip(volta, volta[1:]))
-    metade = seq[:len(seq) // 2]
-    assert all(n in metade for n in r.PRIORIDADE)
 
 
 @pytest.mark.parametrize("nicho,nome,passa", [
@@ -331,3 +333,67 @@ def test_estojo_e_etiqueta_nao_saem_como_lapis_ou_caderno():
         assert not da_categoria(nome, REGRAS[nicho]), nome
     assert da_categoria("Kit 5 Lápis Grafite Faber-Castell Grip", REGRAS["kit_lapis"])
     assert da_categoria("Kit Lapiseira 0.7 com Grafite", REGRAS["lapiseira"])
+
+
+@pytest.mark.parametrize("nicho,nome", [
+    ("borracha", "Borracha Branca Escolar Mercur Caixa 40 Unidades"), ("apontador", "Apontador com Depósito Faber Castell Kit 12"),
+    ("giz_cera", "Giz de Cera 24 Cores Acrilex"), ("canetinhas", "Canetinha Hidrográfica 24 Cores"),
+    ("cola", "Cola Bastão 40g Escolar Caixa 12"), ("tesoura", "Kit 10 Tesoura Escolar Sem Ponta"),
+    ("regua", "Kit 25 Régua 30cm Acrílica Transparente"), ("geometria", "Kit Esquadro Transferidor e Compasso Escolar"),
+    ("papel", "Papel Sulfite A4 500 Folhas Chamex"), ("papel", "Papel Color Set A4 Colorido 50 folhas"),
+    ("tinta_pincel", "Tinta Guache 12 Cores Acrilex"), ("tinta_pincel", "Kit 12 Pincéis para Pintura Escolar"),
+    ("massa_modelar", "Massa de Modelar 12 Cores Acrilex"), ("pasta", "Kit 10 Pasta Aba Elástico A4"),
+    ("marca_texto", "Kit Marca-Texto Pastel 6 Cores"), ("calculadora", "Calculadora de Mesa 12 Dígitos Escolar"),
+    ("post_it", "Kit Post-it Notas Adesivas Coloridas"), ("fichario", "Fichário Escolar Universitário 4 Argolas"),
+])
+def test_itens_da_lista_passam(nicho, nome):
+    from modules.pipeline.pipeline import da_categoria
+    r = _rodizio()
+    cfg = r.completar(json.loads(json.dumps(CFG)))
+    assert e_papelaria(nome, cfg, HOJE) and da_categoria(nome, r.REGRAS[nicho])
+
+
+@pytest.mark.parametrize("nome", [
+    "Kit Etiqueta Dupla Autoclave Rdc1002 + Caneta Esterilização", "Mini Agenda para Controle de Vendas - Caderno",
+    "Pincel de Maquiagem Kit 12", "Pasta Térmica para Processador", "Pasta de Dente Infantil",
+    "Pincel de Silicone Culinário",
+])
+def test_nao_escolar_continua_de_fora(nome):
+    assert not e_papelaria(nome, _rodizio().completar(json.loads(json.dumps(CFG))), HOJE)
+
+
+def test_categoria_vazia_e_pulada_por_duas_horas(tmp_path, monkeypatch):
+    from modules.db.store import Store
+    r = _rodizio()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "settings.json").write_text(json.dumps({**CFG, "modo": "automatico"}), encoding="utf-8")
+    monkeypatch.setattr(r, "ROOT", tmp_path)
+    estado = tmp_path / "data" / "last_keyword.txt"
+    db = Store(str(tmp_path / "data" / "papelaria.db"))
+    r.main()
+    primeiro = estado.read_text()
+    db.add(HOJE, "sem_produto", "09:00", error="nenhum")
+    saiu = []
+    for i in range(len(r._sequencia(r._pesos()))):
+        r.main()
+        saiu.append(estado.read_text())
+        db.add(HOJE, "enviado", None, {"itemId": str(i), "productName": "x"})
+    assert primeiro not in saiu and len(set(saiu)) == len(r.ORDEM) - 1
+    velho = {primeiro: 0}
+    (tmp_path / "data" / "vazios.json").write_text(json.dumps(velho))
+    assert r._vazios(tmp_path / "data" / "vazios.json") == set()
+
+
+def test_busca_tambem_por_maior_comissao():
+    from modules.pipeline.pipeline import collect_candidates
+    pedidos = []
+
+    class Shopee:
+        def search_page(self, kw, page=1, limit=50, sort_type=2):
+            pedidos.append((sort_type, page))
+            return [{"itemId": f"{sort_type}-{page}"}], True
+
+    cfg = {**CFG, "palavras_de_busca": ["régua"], "cache_busca_minutos": 0}
+    achados, _ = collect_candidates({**cfg, "buscar_por_comissao": True}, Shopee())
+    assert {o for o, _ in pedidos} == {2, 5} and len(pedidos) <= 4
+    assert len(achados) == len(set(pedidos))

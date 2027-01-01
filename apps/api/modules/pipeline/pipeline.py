@@ -156,6 +156,9 @@ def _preferidos_primeiro(aprovados, regra) -> list:
     return sorted(aprovados, key=lambda p: not any(_tem(x, _sem_acento(p.get("productName"))) for x in termos))
 
 
+POR_COMISSAO = 5  # sortType da Shopee: maior comissao primeiro
+
+
 def collect_candidates(cfg, shopee) -> tuple[list, list]:
     """Varre o nicho inteiro aos poucos: cada ciclo pega uma janela de paginas por
     palavra-chave e guarda em cache, para nao estourar o limite da API.
@@ -170,11 +173,18 @@ def collect_candidates(cfg, shopee) -> tuple[list, list]:
     inicio = cache.proxima_janela(total, tamanho, RAIZ / "data" / "pagina_busca.txt")
     # a pagina 1 entra sempre: garante produto mesmo quando o nicho tem menos paginas
     paginas = [1] + [p for p in cache.paginas_da_janela(inicio, tamanho, total) if p != 1]
+    # As buscas vem por mais vendidos. Com comissao minima alta, quase tudo ali cai no
+    # filtro: por maior comissao (pagina 1 e mais uma, que muda a cada ciclo) vem os que pagam mais.
+    buscas = [(kw, 2, paginas) for kw in cfg["palavras_de_busca"]]
+    if cfg.get("buscar_por_comissao"):
+        # mesmo total de chamadas de antes: a Shopee recusa quando sao muitas
+        buscas = [b for kw, o, pg in buscas for b in ((kw, o, pg[:2]),
+                                                  (kw, POR_COMISSAO, [1, 2 + (inicio - 1) // tamanho]))]
     seen, out, falhas = set(), [], []
-    for kw in cfg["palavras_de_busca"]:
-        for page in paginas:
+    for kw, ordem, pgs in buscas:
+        for page in pgs:
             try:
-                nodes, tem_proxima = cache.buscar(shopee, kw, page, ttl, limite)
+                nodes, tem_proxima = cache.buscar(shopee, kw, page, ttl, limite, ordem)
             except Exception as e:
                 log.warning("Busca '%s' pagina %s falhou: %s", kw, page, e)
                 falhas.append(f"{kw} p{page}: {str(e)[:120]}")

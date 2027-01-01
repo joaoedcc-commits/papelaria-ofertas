@@ -23,18 +23,19 @@ def _gravar_tudo(dados: dict) -> None:
     ARQUIVO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
 
 
-def buscar(shopee, palavra: str, pagina: int, ttl_min: float, limite: int = 50):
+def buscar(shopee, palavra: str, pagina: int, ttl_min: float, limite: int = 50, ordem: int = 2):
     """Devolve (produtos, tem_proxima). Usa o cache quando ainda esta valido."""
+    extra = {} if ordem == 2 else {"sort_type": ordem}
     if ttl_min <= 0:  # cache desligado
-        return shopee.search_page(palavra, page=pagina, limit=limite)
-    chave = f"{palavra}|{pagina}|{limite}"
+        return shopee.search_page(palavra, page=pagina, limit=limite, **extra)
+    chave = f"{palavra}|{pagina}|{limite}" + (f"|{ordem}" if extra else "")
     agora = time.time()
     dados = _ler_tudo()
     item = dados.get(chave)
     if item and agora - float(item.get("ts", 0)) < ttl_min * 60:
         return item.get("nodes") or [], bool(item.get("tem_proxima"))
 
-    nodes, tem_proxima = shopee.search_page(palavra, page=pagina, limit=limite)
+    nodes, tem_proxima = shopee.search_page(palavra, page=pagina, limit=limite, **extra)
     dados[chave] = {"ts": agora, "nodes": nodes, "tem_proxima": tem_proxima}
     # descarta o que ja venceu para o arquivo nao crescer sem fim
     validade = ttl_min * 60

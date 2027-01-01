@@ -5,6 +5,7 @@
   python consultar.py nicho:mochila_menina       -> o que seria aprovado nesta categoria
 """
 import sys
+from collections import Counter
 
 from modules.config import load_env
 
@@ -21,33 +22,36 @@ def nicho(c, nome):
     import json
     from datetime import datetime
     import rodizio
-    from modules.pipeline.pipeline import (_filters, _mais_baratos_primeiro, _preferidos_primeiro,
+    from modules.pipeline.pipeline import (POR_COMISSAO, _filters, _mais_baratos_primeiro, _preferidos_primeiro,
                                            da_categoria, e_papelaria)
-    from modules.scoring.scorer import rank
+    from modules.scoring.scorer import is_eligible, rank
     from modules.settings import load_settings
     regra = rodizio.REGRAS[nome]
     ritmo = json.loads((rodizio.ROOT / "data" / "ritmo.json").read_text(encoding="utf-8"))
-    cfg = {**load_settings(), **ritmo, **(regra.get("ajustes") or {})}
+    cfg = {**rodizio.completar(load_settings()), **ritmo, **(regra.get("ajustes") or {})}
     vistos, falhas = {}, 0
     for kw in rodizio.NICHOS[nome]:
-        for pagina in (1, 2, 3):
-            try:
-                nos, mais = c.search_page(kw, page=pagina, limit=40)
-            except ShopeeError:
-                falhas += 1
-                break
-            vistos.update({p["itemId"]: p for p in nos})
-            if not mais:
-                break
+        for ordem in (2, POR_COMISSAO):
+            for pagina in (1,):
+                try:
+                    nos, mais = c.search_page(kw, page=pagina, limit=40, sort_type=ordem)
+                except ShopeeError:
+                    falhas += 1
+                    break
+                vistos.update({p["itemId"]: p for p in nos})
+                if not mais:
+                    break
     certos = [p for p in vistos.values() if e_papelaria(p["productName"], cfg, datetime.now())
               and da_categoria(p["productName"], regra)]
     bons = [p for p in rank(certos, _filters(cfg), cfg.get("pesos"), top=999)
             if float(p.get("priceDiscountRate") or 0) <= float(cfg.get("desconto_maximo", 60))]
+    motivos = Counter(is_eligible(p, _filters(cfg))[1] or "ok" for p in certos)
     if cfg.get("priorizar_menor_preco"):
         bons = _mais_baratos_primeiro(bons)
     bons = _preferidos_primeiro(bons, regra)
     print(f"{len(vistos)} achados, {len(certos)} da categoria, {len(bons)} aprovados, {falhas} buscas com erro")
-    for p in bons[:25]:
+    print("motivos:", ", ".join(f"{m} {n}" for m, n in motivos.most_common()))
+    for p in bons[:12]:
         print(linha(p))
 
 
