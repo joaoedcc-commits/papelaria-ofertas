@@ -226,7 +226,7 @@ def _nicho_atual() -> str:
         return "papelariaofertas"
 
 
-ESPERA_CONFERIR = 10  # segundos entre as conferencias
+ESPERA_CONFERIR = 15  # segundos entre as conferencias
 
 
 def _conferir_no_grupo(wa, group_id, texto) -> str:
@@ -239,11 +239,13 @@ def _conferir_no_grupo(wa, group_id, texto) -> str:
     if not hasattr(wa, "messages"):
         return "incerto"
     alvo = " ".join(str(texto).split())[:80]
-    for tentativa in range(3):
+    ausente = 0
+    for tentativa in range(6):
         if tentativa:
             time.sleep(ESPERA_CONFERIR)
         try:
-            minhas = [m for m in wa.messages(group_id, 15)
+            todas = wa.messages(group_id, 15)
+            minhas = [m for m in todas
                       if m["minha"] and m["texto"][:80] == alvo and time.time() - m["ts"] < 900]
         except Exception as e:
             log.warning("Nao consegui conferir o envio no grupo: %s", e)
@@ -254,7 +256,10 @@ def _conferir_no_grupo(wa, group_id, texto) -> str:
         # todas as tentativas deste texto precisam ter falhado
         if status and status <= {"failed"}:
             return "falhou"
-    return "incerto"
+        ausente += bool(todas and not minhas)
+    # a lista respondeu todas as vezes e, mais de 2 minutos depois do pedido, a mensagem
+    # nem foi criada: o pedido se perdeu antes de chegar ao WhatsApp
+    return "falhou" if ausente == 6 else "incerto"
 
 
 def _enviar_com_foto(wa, group_id, fresh, texto):
@@ -327,7 +332,9 @@ def run_cycle(cfg, shopee, llm, wa, db, now, send, group_id="", slot=None) -> di
             vistos.add(chave)
             unicos.append(p)
         cap = float(cfg.get("desconto_maximo", 60))
-        unicos = [p for p in unicos if float(p.get("priceDiscountRate") or 0) <= cap]  # descontos muito altos costumam ser suspeitos
+        # descontos muito altos costumam ser suspeitos; o dono escolheu os itens fixos sabendo do preco
+        fixos = (cfg.get("regra_da_categoria") or {}).get("itens") or []
+        unicos = [p for p in unicos if float(p.get("priceDiscountRate") or 0) <= cap or str(p.get("itemId")) in fixos]
         aprovados = rank(unicos, _filters(cfg), cfg.get("pesos"), top=len(unicos))
         if cfg.get("priorizar_menor_preco"):
             aprovados = _mais_baratos_primeiro(aprovados)

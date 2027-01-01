@@ -148,6 +148,7 @@ NICHOS = {
 PRIORIDADE = ["papelaria_fofa", "estojo_box", "canetas_dupla", "kit_lapis_cor", "mochila_menina", "kit_lapis", "kit_canetas", "mochila_menino", "borracha", "regua",
               "lapis", "caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
 CADERNOS = ["caderno_materias", "cadernos", "caderno_1_feminino", "caderno_1_masculino"]
+DIFERENTES_NICHOS = ["papelaria_fofa", "estojo_box", "canetas_dupla"]
 RODADAS_PRIORIDADE = 4
 # Rodadas por volta de quem foge do padrao (4 nas prioritarias, 1 nas demais).
 RODADAS = {# 01/01/2027: "umas coisinhas mais diferentes", com mais relevancia que as outras
@@ -357,11 +358,16 @@ def _sequencia(pesos: dict) -> list:
     Numa volta unica, as categorias de peso 1 saiam todas em bloco e o grupo
     ficava uma hora sem nenhuma prioritaria.
     """
-    # Os quatro tipos de caderno contam como um so na fila, para nao sairem juntos.
-    cad = {n: v for n, v in pesos.items() if n in CADERNOS}
-    fila = iter(_voltas(cad))
-    pri = {n: v for n, v in pesos.items() if n in PRIORIDADE and n not in CADERNOS}
-    pri = [next(fila) if n == "_caderno" else n for n in _voltas({"_caderno": sum(cad.values()), **pri})]
+    # Os tipos de caderno contam como um so na fila, para nao sairem juntos; os
+    # "diferentes" tambem, para ficarem espalhados pela hora.
+    grupos = {"_caderno": CADERNOS, "_diferente": DIFERENTES_NICHOS}
+    pri, filas = {}, {}
+    for g, nomes in grupos.items():
+        parte = {n: pesos[n] for n in nomes}
+        pri[g], filas[g] = sum(parte.values()), iter(_voltas(parte))
+    juntos = CADERNOS + DIFERENTES_NICHOS
+    pri.update({n: v for n, v in pesos.items() if n in PRIORIDADE and n not in juntos})
+    pri = [next(filas[n]) if n in filas else n for n in _voltas(pri)]
     out = _voltas({n: v for n, v in pesos.items() if n not in PRIORIDADE})
     marcados = [((i + 0.5) / len(pri), n) for i, n in enumerate(pri)]
     marcados += [((i + 0.5) / len(out), n) for i, n in enumerate(out)]

@@ -15,7 +15,7 @@ from modules.shopee.client import ShopeeClient, ShopeeError  # noqa: E402
 
 def linha(p):
     return (f"R$ {p.get('price')} | com {float(p.get('commissionRate') or 0) * 100:.0f}% | nota {p.get('ratingStar')} | "
-            f"{p.get('sales')} vendas | {p.get('shopName')} | {p.get('productName')}")
+            f"{p.get('sales')} vendas | -{p.get('priceDiscountRate')}% | {p.get('shopName')} | {p.get('productName')}")
 
 
 def nicho(c, nome):
@@ -44,7 +44,8 @@ def nicho(c, nome):
     certos = [p for p in vistos.values() if e_papelaria(p["productName"], cfg, datetime.now())
               and da_categoria(p["productName"], regra)]
     bons = [p for p in rank(certos, _filters(cfg), cfg.get("pesos"), top=999)
-            if float(p.get("priceDiscountRate") or 0) <= float(cfg.get("desconto_maximo", 60))]
+            if float(p.get("priceDiscountRate") or 0) <= float(cfg.get("desconto_maximo", 60))
+            or str(p.get("itemId")) in (regra.get("itens") or [])]
     motivos = Counter(is_eligible(p, _filters(cfg))[1] or "ok" for p in certos)
     if cfg.get("priorizar_menor_preco"):
         bons = _mais_baratos_primeiro(bons)

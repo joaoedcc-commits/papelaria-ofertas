@@ -401,7 +401,7 @@ def test_busca_tambem_por_maior_comissao():
 
 
 @pytest.mark.parametrize("status,esperado,envios", [
-    (["Failed"], "base64", 2), (["Delivered"], "url", 1), (["Failed", "Sent"], "url", 1), ([], "incerto", 1),
+    (["Failed"], "base64", 2), (["Delivered"], "url", 1), (["Failed", "Sent"], "url", 1), ([], "base64", 2),
     (["Pending"], "incerto", 1),
 ])
 def test_envio_sem_resposta_e_conferido_no_grupo(monkeypatch, status, esperado, envios):
@@ -441,7 +441,7 @@ def test_modelos_do_dono_saem_mesmo_sem_aparecer_na_busca(nicho, iid, preco, tax
         return dict(itemId=i, productName=n, imageUrl="http://i/x.jpg", price=p, offerLink=f"https://s.shopee.com.br/{i}",
                     ratingStar="4.9", commissionRate=taxa, commission=str(float(p) * float(taxa)), sales=vendas,
                     priceDiscountRate=10)
-    todos = {iid: prod(iid, nome, preco), "9": prod("9", nome + " Outro Modelo", "14.5")}
+    todos = {iid: {**prod(iid, nome, preco), "priceDiscountRate": 75}, "9": prod("9", nome + " Outro Modelo", "14.5")}
 
     class Shopee:
         def search_page(self, kw, page=1, limit=50, sort_type=2): return [todos["9"]], False
