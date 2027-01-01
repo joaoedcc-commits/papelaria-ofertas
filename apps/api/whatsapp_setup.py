@@ -92,6 +92,15 @@ def main():
                 print(f"{g['nome']}\n   ID: {g['id']}")
             if not achou:
                 print("Nenhum grupo encontrado" + (f" com '{sys.argv[2]}' no nome." if filtro else "."))
+        elif cmd == "ultimas":
+            # so as mensagens enviadas por este numero no grupo de ofertas (log publico):
+            # nada do que os membros escrevem aparece aqui
+            from datetime import datetime
+            for m in c.messages(os.environ.get("WHATSAPP_GROUP_ID", "").strip(), 40):
+                if not m["minha"]:
+                    continue
+                hora = datetime.fromtimestamp(m["ts"]).strftime("%d/%m %H:%M:%S") if m["ts"] else "?"
+                print(f"{hora} | {m['status']} | {m['texto'][:70]}")
         elif cmd == "teste":
             gid = os.environ.get("WHATSAPP_GROUP_ID", "")
             if not gid:

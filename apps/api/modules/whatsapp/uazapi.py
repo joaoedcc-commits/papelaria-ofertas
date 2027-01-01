@@ -91,6 +91,17 @@ class UazapiClient:
         groups = data.get("groups") or data.get("data") or []
         return [{"id": g.get("JID") or g.get("id"), "nome": g.get("Name") or g.get("name")} for g in groups]
 
+    def messages(self, chat_id: str, limit: int = 20) -> list[dict]:
+        """Ultimas mensagens de uma conversa, para conferir se um envio saiu mesmo."""
+        data = self._request("POST", "/message/find", json={"chatid": chat_id, "limit": limit})
+        saida = []
+        for m in data.get("messages") or []:
+            ts = float(m.get("messageTimestamp") or 0)
+            saida.append({"ts": ts / 1000 if ts > 1e11 else ts, "minha": bool(m.get("fromMe")),
+                          "status": str(m.get("status") or ""),
+                          "texto": " ".join(str(m.get("text") or "").split())})
+        return saida
+
     def send_text(self, group_id: str, text: str, delay_ms: int = 1500):
         data = self._request("POST", "/send/text", json={
             "number": group_id, "text": text, "delay": delay_ms})
