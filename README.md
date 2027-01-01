@@ -8,7 +8,7 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
 
 ## O que muda em relação ao Bolso Feliz
 
-- **31 categorias em rodízio** (`apps/api/rodizio.py`), da lista de material do Fundamental 1 e 2 mais os extras (marca-texto pastel, post-it, estojos, canetas coloridas, fichários).
+- **34 categorias em rodízio** (`apps/api/rodizio.py`), da lista de material do Fundamental 1 e 2 mais os extras (marca-texto pastel, post-it, estojos, canetas coloridas, fichários).
   Lápis de cor, lápis de escrever, borracha, régua, kits de caneta e mochilas saem mais vezes; cadernos, uns 1 em cada 10.
   Categoria sem produto aprovado é pulada por 2 horas.
 - **Categoria da vez** (`REGRAS` no mesmo arquivo): na vez da mochila só sai mochila, na vez do kit só sai kit.
@@ -18,7 +18,7 @@ O código partiu do Visão de Ofertas, que já é a versão de um nicho só.
   - `exige_junto`: termos ambíguos só valem com complemento (mochila precisa ser escolar, infantil...).
   - Agenda e planner de ano vencido são barrados sozinhos.
 - **Ritmo:** até 7 mensagens por hora, com uns 8 minutos entre um produto e outro, das 9h às 22h. Ajuste em `data/ritmo.json`.
-- **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão acima de 10% e de pelo menos R$ 3 por venda (`comissao_minima` e `comissao_minima_reais` em `data/ritmo.json`).
+- **Produtos:** R$ 8 a R$ 500, nota mínima 4,7, 100 vendas ou mais, comissão de 10% ou mais e de pelo menos R$ 3 por venda (R$ 1,50 em papelaria fofa, estojo box e canetas de ponta dupla) (`comissao_minima` e `comissao_minima_reais` em `data/ritmo.json`).
 - **Menor preço primeiro** (`priorizar_menor_preco`): em cada categoria sai o produto mais barato entre os aprovados.
   Nota, vendas, desconto e comissão só decidem entre produtos da mesma faixa de R$ 5.
 - **Mochilas** têm regra própria (`KIT_MOCHILA` e `AJUSTES_MOCHILA` em `rodizio.py`): kit com rodinhas, lancheira e estojo,

@@ -276,7 +276,7 @@ def test_envio_incerto_tambem_conta_no_intervalo():
     assert db.last_sent_at() == HOJE
 
 
-def test_so_sai_com_comissao_acima_de_dez_por_cento(tmp_path, monkeypatch):
+def test_so_sai_com_comissao_de_dez_por_cento_ou_mais(tmp_path, monkeypatch):
     from modules.db.store import Store
     from modules.pipeline.pipeline import run_cycle
     ritmo = json.loads((API.parents[1] / "data" / "ritmo.json").read_text(encoding="utf-8"))
@@ -304,6 +304,7 @@ def test_so_sai_com_comissao_acima_de_dez_por_cento(tmp_path, monkeypatch):
     assert ciclo([prod("1", "0.15", "12"), prod("2", "0.15", "20")])["product"]["itemId"] == "2"
     assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12"), prod("3", "0.11", "30")])["product"]["itemId"] == "3"
     assert ciclo([prod("1", "0.08", "10"), prod("2", "0.10", "12")])["status"] == "sem_produto"
+    assert ciclo([prod("1", "0.09", "90"), prod("2", "0.1", "30")])["product"]["itemId"] == "2"
     # a comissao caiu entre a busca e o envio
     assert ciclo([prod("3", "0.11", "30")], [prod("3", "0.05", "30")])["status"] == "sem_produto"
     assert all("comissao_minima" not in (x.get("ajustes") or {}) for x in r.REGRAS.values())
@@ -422,3 +423,38 @@ def test_envio_sem_resposta_e_conferido_no_grupo(monkeypatch, status, esperado, 
 
     assert p._enviar_com_foto(WA(), "g", {"imageUrl": "http://i/x.jpg"}, "*Régua*\noferta") == esperado
     assert len(feitos) == envios
+
+
+MODELOS = [  # os tres links que o dono mandou em 01/01/2027
+    ("papelaria_fofa", "58051734934", "29.9", "0.15", 110, "Kit Papelaria Kawaii Surpresa 12 ou 15 Itens Fofos Escolar Presente Criativo"),
+    ("estojo_box", "18099270195", "16.99", "0.11", 57, "Estojo De Lápis De Grande Capacidade Com Zíper/Estojo Box/Estojo Escolar/Papelaria"),
+    ("canetas_dupla", "58206255931", "19.99", "0.13", 787, "Conjunto de artigos de papelaria exclusivo: Canetas de ponta dupla, 36/48/60/72 cores, Marcador profissional"),
+]
+
+
+@pytest.mark.parametrize("nicho,iid,preco,taxa,vendas,nome", MODELOS)
+def test_modelos_do_dono_saem_mesmo_sem_aparecer_na_busca(nicho, iid, preco, taxa, vendas, nome):
+    from modules.db.store import Store
+    from modules.pipeline.pipeline import run_cycle
+    r = _rodizio()
+    def prod(i, n, p):
+        return dict(itemId=i, productName=n, imageUrl="http://i/x.jpg", price=p, offerLink=f"https://s.shopee.com.br/{i}",
+                    ratingStar="4.9", commissionRate=taxa, commission=str(float(p) * float(taxa)), sales=vendas,
+                    priceDiscountRate=10)
+    todos = {iid: prod(iid, nome, preco), "9": prod("9", nome + " Outro Modelo", "14.5")}
+
+    class Shopee:
+        def search_page(self, kw, page=1, limit=50, sort_type=2): return [todos["9"]], False
+        def get_product(self, i): return todos[str(i)]
+    cfg = {**r.completar(json.loads(json.dumps(CFG))), "comissao_minima": 0.1, "comissao_minima_reais": 3,
+           "regra_da_categoria": r.REGRAS[nicho], "usar_link_curto": False, "cache_busca_minutos": 0}
+    saiu = run_cycle(cfg, Shopee(), lambda s, u: "Olha que fofura!", None, Store(":memory:"), HOJE, False)
+    assert saiu["product"]["itemId"] == iid
+
+
+def test_diferentes_saem_mais_que_qualquer_outra():
+    r = _rodizio()
+    seq = r._sequencia(r._pesos())
+    novas = {m[0] for m in MODELOS}
+    assert min(seq.count(n) for n in novas) > max(seq.count(n) for n in r.ORDEM if n not in novas)
+    assert sum(n in novas for n in seq) / len(seq) >= 0.2
