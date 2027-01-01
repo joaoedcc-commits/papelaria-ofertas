@@ -1,7 +1,7 @@
 2026-12-30T11:05:45 | x1 desde 2026-12-30T11:05:45 | busca falhou em 3 consulta(s): caderno escolar p1: error [10000]: System Error
 2026-12-30T14:57:49 | x2 desde 2026-12-30T13:57:26 | envio sem resposta no WhatsApp (cadernos): pode nao estar saindo
 2026-12-30T19:19:54 | x2 desde 2026-12-30T14:42:55 | envio sem resposta no WhatsApp (mochila_menino): pode nao estar saindo
-2026-12-31T22:13:48 | x4 desde 2026-12-30T14:54:45 | envio sem resposta no WhatsApp (kit_lapis): pode nao estar saindo
+2027-01-01T09:54:49 | x5 desde 2026-12-30T14:54:45 | envio sem resposta no WhatsApp (kit_lapis): pode nao estar saindo
 2026-12-31T21:23:57 | x2 desde 2026-12-30T18:20:45 | envio sem resposta no WhatsApp (canetinhas): pode nao estar saindo
 2026-12-30T18:38:17 | x1 desde 2026-12-30T18:38:17 | envio sem resposta no WhatsApp (caderno_materias): pode nao estar saindo
 2026-12-30T18:46:10 | x1 desde 2026-12-30T18:46:10 | envio sem resposta no WhatsApp (kit_canetas): pode nao estar saindo
