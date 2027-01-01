@@ -459,3 +459,36 @@ def test_diferentes_saem_mais_que_qualquer_outra():
     novas = {m[0] for m in MODELOS}
     assert min(seq.count(n) for n in novas) > max(seq.count(n) for n in r.ORDEM if n not in novas)
     assert sum(n in novas for n in seq) / len(seq) >= 0.2
+
+
+def test_preparacao_descobre_categoria_vazia_sem_publicar(tmp_path, monkeypatch):
+    monkeypatch.setenv("UAZAPI_INSTANCE_TOKEN", "x")
+    import papelaria as app
+    import rodizio as r
+    from modules.db.store import Store
+    monkeypatch.setattr(app, "ROOT", tmp_path)
+    monkeypatch.setattr(r, "ROOT", tmp_path)
+    dados = tmp_path / "data"
+    dados.mkdir()
+    (tmp_path / "settings.json").write_text(json.dumps({**CFG, "modo": "automatico"}), encoding="utf-8")
+    db, chamadas = Store(str(dados / "papelaria.db")), []
+    status = ["sem_produto"]
+    def ciclo(cfg, shopee, llm, wa, banco, now, send):
+        assert wa is None and send is False
+        chamadas.append(1)
+        return {"status": status[0]}
+    monkeypatch.setattr(app, "run_cycle", ciclo)
+    cfg, agora = {**CFG}, HOJE.replace(hour=15)
+    r.main()
+    primeiro = (dados / "last_keyword.txt").read_text()
+    assert app.preparar(cfg, None, db, agora) == "sem_produto"
+    r.main()  # sem nenhum registro novo, ja troca de categoria
+    segundo = (dados / "last_keyword.txt").read_text()
+    assert segundo != primeiro
+    status[0] = "simulado"
+    assert app.preparar(cfg, None, db, agora) == "simulado"
+    r.main()
+    assert (dados / "last_keyword.txt").read_text() == segundo
+    assert app.preparar(cfg, None, db, agora) is None and len(chamadas) == 2  # nao repete a busca
+    assert app.preparar(cfg, None, db, HOJE.replace(hour=23)) is None
+    assert db.history() == []

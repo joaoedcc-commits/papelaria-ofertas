@@ -53,6 +53,41 @@ def show(r: dict):
     print(f"Resultado: {r['status']}" + (f" ({r.get('error')})" if r.get("error") else ""))
 
 
+MINUTOS_PREPARADO = 20
+
+
+def preparar(cfg, shopee, db, now):
+    """Enquanto espera o horario, busca a categoria da vez sem enviar nada.
+
+    Se nao houver produto, ela e marcada como vazia e a proxima volta ja tenta outra:
+    antes isso so aparecia na hora de publicar, e cada categoria vazia atrasava a
+    oferta em 2 a 3 minutos. Se houver, a busca fica no cache para a hora certa.
+    """
+    import json
+    import rodizio
+    if not cfg["janela_inicio"] <= now.strftime("%H:%M") < cfg["janela_fim"]:
+        return None
+    dados = ROOT / "data"
+    nicho = (dados / "last_keyword.txt").read_text(encoding="utf-8").strip()
+    feito, pagina = dados / "preparado.json", dados / "pagina_busca.txt"
+    try:
+        ultimo = json.loads(feito.read_text(encoding="utf-8"))
+        if ultimo["nicho"] == nicho and 0 <= time.time() - ultimo["ts"] < MINUTOS_PREPARADO * 60:
+            return None
+    except (FileNotFoundError, ValueError, KeyError):
+        pass
+    antes = pagina.read_text(encoding="utf-8") if pagina.exists() else None
+    r = run_cycle({**cfg, "usar_link_curto": False}, shopee, lambda s, u: "", None, db, now, send=False)
+    log.info("Preparacao de %s: %s", nicho, r["status"])
+    if r["status"] == "sem_produto":
+        rodizio._vazios(dados / "vazios.json", nicho)
+    elif r["status"] == "simulado":
+        if antes is not None:  # a publicacao usa as mesmas paginas, que ja estao no cache
+            pagina.write_text(antes, encoding="utf-8")
+        feito.write_text(json.dumps({"nicho": nicho, "ts": time.time()}), encoding="utf-8")
+    return r["status"]
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     db = Store(ROOT / "data" / "papelaria.db")
@@ -85,7 +120,11 @@ def main():
         now = datetime.now()
         slot = next_due_slot(now, cfg, db.slots_done_today(now), db.sent_today(now), db.last_sent_at())
         if not slot:
-            log.info("Fora do horário (%s). Nada a fazer.", now.strftime("%d/%m %H:%M"))
+            log.info("Fora do horário (%s). Nada a publicar.", now.strftime("%d/%m %H:%M"))
+            try:
+                preparar(cfg, shopee, db, now)
+            except Exception as e:  # preparar e so adiantamento: nunca derruba o ciclo
+                log.warning("Preparacao falhou: %s", e)
             return
         log.info("Hora de publicar (horário %s)", slot)
         try:

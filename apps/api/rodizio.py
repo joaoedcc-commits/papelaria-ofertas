@@ -446,14 +446,18 @@ def main():
     # maioria dos ciclos so espera o horario: se eles tambem avancassem a fila,
     # varias categorias nunca sairiam.
     ultimo = _ultimo_registro()
+    vazia = ""
     if ultimo != visto or pos < 0:
         pos += 1
-        vazia = anterior if visto >= 0 and ultimo != visto and _ultimo_status() == "sem_produto" else ""
-        vazios = _vazios(ROOT / "data" / "vazios.json", vazia)
-        for _ in sequencia:
-            if sequencia[pos % len(sequencia)] not in vazios:
-                break
-            pos += 1
+        if visto >= 0 and ultimo != visto and _ultimo_status() == "sem_produto":
+            vazia = anterior
+    # Categoria vazia e pulada sempre: quem descobre pode ser a tentativa de publicar ou
+    # a preparacao feita enquanto o robo espera o horario (papelaria.py).
+    vazios = _vazios(ROOT / "data" / "vazios.json", vazia)
+    for _ in sequencia:
+        if sequencia[pos % len(sequencia)] not in vazios:
+            break
+        pos += 1
     pos %= len(sequencia)
     proximo = sequencia[pos]
 

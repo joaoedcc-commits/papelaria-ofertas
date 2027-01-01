@@ -6,3 +6,4 @@ __pycache__/
 data/cache_busca.json
 apps/api/qrcode.html
 data/vazios.json
+data/preparado.json
