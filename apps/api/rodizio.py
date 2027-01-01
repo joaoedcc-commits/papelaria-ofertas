@@ -228,7 +228,9 @@ REGRAS = {
     "papelaria_fofa": {"produto": ["papelaria", "kawaii", "kit escolar"], "kit": True, "itens": ["58051734934"],
                        "tambem": ["kawaii", "fofo", "fofa", "fofos", "fofas", "surpresa", "criativa", "criativo",
                                   "capivara", "stitch"],
-                       "nao": ["mochila", "etiqueta", "caderno inteligente"], "ajustes": DIFERENTES},
+                       "nao": ["mochila", "etiqueta", "caderno inteligente"],
+                       # o kit surpresa que o dono mandou tem nota 4,6
+                       "ajustes": {**DIFERENTES, "nota_minima": 4.6}},
     "estojo_box": {"produto": ["estojo"], "itens": ["18099270195"],
                    "tambem": ["box", "grande capacidade", "100 pens", "duplo", "grande"],
                    "nao": ["mochila", "lápis de cor", "canetinha", "giz de cera", "lancheira"], "ajustes": DIFERENTES},

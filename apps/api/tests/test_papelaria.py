@@ -441,12 +441,13 @@ def test_modelos_do_dono_saem_mesmo_sem_aparecer_na_busca(nicho, iid, preco, tax
         return dict(itemId=i, productName=n, imageUrl="http://i/x.jpg", price=p, offerLink=f"https://s.shopee.com.br/{i}",
                     ratingStar="4.9", commissionRate=taxa, commission=str(float(p) * float(taxa)), sales=vendas,
                     priceDiscountRate=10)
-    todos = {iid: {**prod(iid, nome, preco), "priceDiscountRate": 75}, "9": prod("9", nome + " Outro Modelo", "14.5")}
+    nota = "4.6" if nicho == "papelaria_fofa" else "4.7"
+    todos = {iid: {**prod(iid, nome, preco), "priceDiscountRate": 75, "ratingStar": nota}, "9": prod("9", nome + " Outro Modelo", "14.5")}
 
     class Shopee:
         def search_page(self, kw, page=1, limit=50, sort_type=2): return [todos["9"]], False
         def get_product(self, i): return todos[str(i)]
-    cfg = {**r.completar(json.loads(json.dumps(CFG))), "comissao_minima": 0.1, "comissao_minima_reais": 3,
+    cfg = {**r.completar(json.loads(json.dumps(CFG))), "comissao_minima": 0.1, "comissao_minima_reais": 3, "nota_minima": 4.7,
            "regra_da_categoria": r.REGRAS[nicho], "usar_link_curto": False, "cache_busca_minutos": 0}
     saiu = run_cycle(cfg, Shopee(), lambda s, u: "Olha que fofura!", None, Store(":memory:"), HOJE, False)
     assert saiu["product"]["itemId"] == iid
