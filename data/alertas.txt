@@ -15,3 +15,4 @@
 2027-01-01T15:11:17 | x1 desde 2027-01-01T15:11:17 | envio sem resposta no WhatsApp (agenda): pode nao estar saindo
 2027-01-01T15:43:02 | x1 desde 2027-01-01T15:43:02 | envio sem resposta no WhatsApp (post_it): pode nao estar saindo
 2027-01-01T16:34:05 | x1 desde 2027-01-01T16:34:05 | envio sem resposta no WhatsApp (estojo): pode nao estar saindo
+2027-01-01T18:10:57 | x1 desde 2027-01-01T18:10:57 | envio sem resposta no WhatsApp (massa_modelar): pode nao estar saindo
