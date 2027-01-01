@@ -2,6 +2,7 @@
 import logging
 import os
 import re
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -208,6 +209,37 @@ def _nicho_atual() -> str:
         return "papelariaofertas"
 
 
+ESPERA_CONFERIR = 10  # segundos entre as conferencias
+
+
+def _conferir_no_grupo(wa, group_id, texto) -> str:
+    """Depois de um envio sem resposta, pergunta a Uazapi o que houve com a mensagem.
+
+    'saiu', 'falhou' (da para reenviar sem duplicar) ou 'incerto'. Em 01/01/2027 todos
+    os envios sem resposta estavam como Failed: nao tinham chegado ao grupo, e o
+    robo perdia a vez e o produto.
+    """
+    if not hasattr(wa, "messages"):
+        return "incerto"
+    alvo = " ".join(str(texto).split())[:80]
+    for tentativa in range(3):
+        if tentativa:
+            time.sleep(ESPERA_CONFERIR)
+        try:
+            minhas = [m for m in wa.messages(group_id, 15)
+                      if m["minha"] and m["texto"][:80] == alvo and time.time() - m["ts"] < 900]
+        except Exception as e:
+            log.warning("Nao consegui conferir o envio no grupo: %s", e)
+            continue
+        status = {m["status"].lower() for m in minhas}
+        if status & {"sent", "delivered", "read", "played"}:
+            return "saiu"
+        # todas as tentativas deste texto precisam ter falhado
+        if status and status <= {"failed"}:
+            return "falhou"
+    return "incerto"
+
+
 def _enviar_com_foto(wa, group_id, fresh, texto):
     """Envia a imagem + legenda.
 
@@ -220,8 +252,10 @@ def _enviar_com_foto(wa, group_id, fresh, texto):
     except Exception as e:
         if _sem_resposta(e):
             # pode ter saido sem resposta: repetir embutida duplicaria o post no grupo
-            log.warning("Sem resposta ao enviar a foto por URL (%s). Nao repito.", e)
-            return "incerto"
+            situacao = _conferir_no_grupo(wa, group_id, texto)
+            log.warning("Sem resposta ao enviar a foto por URL (%s). No grupo: %s.", e, situacao)
+            if situacao != "falhou":
+                return "url" if situacao == "saiu" else "incerto"
         log.warning("Foto por URL falhou (%s). Baixando a imagem para enviar embutida.", e)
     try:
         b64, mimetype = baixar(url)
@@ -230,8 +264,10 @@ def _enviar_com_foto(wa, group_id, fresh, texto):
         return "base64"
     except Exception as e:
         if _sem_resposta(e):
-            log.warning("Sem resposta ao enviar a foto embutida (%s). Nao repito.", e)
-            return "incerto"
+            situacao = _conferir_no_grupo(wa, group_id, texto)
+            log.warning("Sem resposta ao enviar a foto embutida (%s). No grupo: %s.", e, situacao)
+            if situacao != "falhou":
+                return "base64" if situacao == "saiu" else "incerto"
         log.warning("Foto embutida falhou (%s).", e)
         return None
 

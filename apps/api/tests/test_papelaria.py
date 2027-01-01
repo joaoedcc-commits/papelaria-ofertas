@@ -397,3 +397,28 @@ def test_busca_tambem_por_maior_comissao():
     achados, _ = collect_candidates({**cfg, "buscar_por_comissao": True}, Shopee())
     assert {o for o, _ in pedidos} == {2, 5} and len(pedidos) <= 4
     assert len(achados) == len(set(pedidos))
+
+
+@pytest.mark.parametrize("status,esperado,envios", [
+    (["Failed"], "base64", 2), (["Delivered"], "url", 1), (["Failed", "Sent"], "url", 1), ([], "incerto", 1),
+    (["Pending"], "incerto", 1),
+])
+def test_envio_sem_resposta_e_conferido_no_grupo(monkeypatch, status, esperado, envios):
+    import time
+    from modules.pipeline import pipeline as p
+    from modules.whatsapp.uazapi import UazapiSemResposta
+    monkeypatch.setattr(p, "ESPERA_CONFERIR", 0)
+    monkeypatch.setattr(p, "baixar", lambda url: ("eA==", "image/jpeg"))
+    feitos = []
+
+    class WA:
+        def send_image(self, *a):
+            feitos.append("url")
+            raise UazapiSemResposta("ReadTimeout")
+        def send_image_bytes(self, *a): feitos.append("base64")
+        def messages(self, gid, limit):
+            velha = {"ts": time.time() - 9000, "minha": True, "status": "Delivered", "texto": "*Régua* oferta"}
+            return [{"ts": time.time(), "minha": True, "status": s, "texto": "*Régua* oferta"} for s in status] + [velha]
+
+    assert p._enviar_com_foto(WA(), "g", {"imageUrl": "http://i/x.jpg"}, "*Régua*\noferta") == esperado
+    assert len(feitos) == envios

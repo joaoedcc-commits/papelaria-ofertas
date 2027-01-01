@@ -155,7 +155,8 @@ DEVE_EXTRA = ["papel sulfite", "sulfite", "papel a4", "papel colorido", "papel c
               "nota adesiva", "marcador de página", "calculadora", "pincel", "pincéis", "gizão", "caderno argolado"]
 PROIBIDOS_EXTRA = ["autoclave", "esterilização", "controle de vendas", "térmica para impressora", "etiquetadora",
                    "bisturi", "pokemon", "pokémon", "tcg", "mega hair", "mega-hair", "queratina", "casamento", "daminha",
-                   "supermercado", "cortiça", "cirúrgica", "estética", "gestante", "gestantes", "sua logo", "blocagem", "para vendas", "confeitaria", "churrasco", "fotográfico", "sublimação", "sublimático"]
+                   "supermercado", "cortiça", "cirúrgica", "estética", "gestante", "gestantes", "sua logo", "seu logo", "logomarca",
+                   "marcenaria", "grampos", "embalagem", "embalagens", "ventosa", "blocagem", "para vendas", "confeitaria", "churrasco", "fotográfico", "sublimação", "sublimático"]
 JUNTO_EXTRA = {
     "pasta": ESCOLA + ["elástico", "organizadora", "sanfonada", "catálogo", "a4", "documentos", "polionda"],
     "pincel": ESCOLA + ["pintura", "guache", "artesanato", "aquarela", "desenho"],
